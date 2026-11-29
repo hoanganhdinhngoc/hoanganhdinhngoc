@@ -45,11 +45,18 @@
 ::-moz-selection { color: #d3cebb; background: rgba(100, 98, 86, 0.8); }
 ::selection { color: #d3cebb; background: rgba(100, 98, 86, 0.8); }
 
-html, body {
-  min-height: 100vh;
+html {
+  min-height: 100%;
+  background-color: var(--nier-beige);
+  background-image:
+    linear-gradient(90deg, rgba(198, 192, 170, 0.5) 30%, transparent 30%),
+    linear-gradient(rgba(198, 192, 170, 0.5) 30%, transparent 30%);
+  background-size: 5px 5px;
 }
 
 body {
+  min-height: 100vh;
+  min-height: 100lvh;
   font-family: var(--font);
   background-color: var(--nier-beige);
   background-image:
@@ -60,6 +67,7 @@ body {
   font-size: 14px;
   line-height: 1.5;
   overflow-x: hidden;
+  overflow-x: clip;
   /* Subtle CRT phosphor softness / halation on text */
   text-shadow: 0 0 0.6px rgba(75, 67, 64, 0.35);
 }
@@ -79,6 +87,11 @@ button, input, select {
   inset: 0;
   pointer-events: none;
   z-index: 9999;
+  transform: translate3d(0, 0, 0);
+  -webkit-transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform;
 }
 
 .crt-scanlines {
@@ -95,6 +108,7 @@ button, input, select {
 
 .crt-vignette {
   background: radial-gradient(ellipse at center, transparent 58%, rgba(45, 42, 36, 0.3) 100%);
+  box-shadow: inset 0px 0px 100px 20px rgba(0, 0, 0, 0.3);
 }
 
 @keyframes scan-flicker {
@@ -103,10 +117,10 @@ button, input, select {
 }
 
 .coreSystem {
-  display: inline-block;
+  display: block;
   width: 100%;
   min-height: 100vh;
-  box-shadow: inset 0px 0px 100px 20px rgba(0, 0, 0, 0.3);
+  min-height: 100lvh;
   padding: 20px;
 }
 
@@ -2474,8 +2488,23 @@ body[data-mode="online"] #toggle-live {
     min-height: 30px;
   }
 
+  .crt-scanlines {
+    top: -60px;
+    bottom: auto;
+    height: calc(100vh + 220px);
+    height: calc(100lvh + env(safe-area-inset-bottom, 0px) + 220px);
+  }
+
+  .crt-vignette {
+    top: calc(-1 * env(safe-area-inset-top, 0px));
+    bottom: auto;
+    height: calc(100vh + 48px);
+    height: calc(100lvh + max(env(safe-area-inset-bottom, 0px), 48px) + env(safe-area-inset-top, 0px));
+  }
+
   .coreSystem {
-    padding: 6px 8px;
+    min-height: calc(100lvh + env(safe-area-inset-bottom, 0px));
+    padding: 6px 8px calc(16px + env(safe-area-inset-bottom, 0px));
   }
 
   /* Top Command Bar on Mobile: ONLY Burger button (left) and "NieR Chess" (right) */
