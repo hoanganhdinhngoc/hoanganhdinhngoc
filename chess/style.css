@@ -526,7 +526,7 @@ button, input, select {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: min(32%, 148px);
+  max-width: min(42%, 18ch);
   margin-left: -1px;
 }
 
@@ -550,44 +550,30 @@ button, input, select {
   opacity: 0.95;
 }
 
-.cap-pawn-stack {
-  position: relative;
+.cap-pawn-group {
   display: inline-flex;
   align-items: center;
-  line-height: 1;
-  padding-right: 4px;
-  margin-left: 1px;
   letter-spacing: 0;
+  margin-left: 1px;
   flex-shrink: 0;
 }
 
-.cap-pawn-cnt {
-  position: absolute;
-  right: 0;
-  bottom: -1px;
-  min-width: 11px;
-  height: 11px;
-  padding: 0 2px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 8.5px;
-  font-weight: 700;
+.cap-pawn {
+  position: relative;
+  display: inline-block;
   line-height: 1;
-  border-radius: 1px;
 }
 
-.player-bar.side-w .cap-pawn-cnt {
-  background: var(--nier-dark);
-  color: var(--nier-text-light);
-  border: 1px solid var(--nier-text-light);
+.cap-pawn + .cap-pawn {
+  margin-left: -5px;
 }
 
-.player-bar.side-b .cap-pawn-cnt {
-  background: var(--nier-text-light);
-  color: var(--nier-dark);
-  border: 1px solid var(--nier-dark);
+.player-bar.side-w .cap-pawn {
+  text-shadow: -1px 0 var(--nier-text-light), 1px 0 var(--nier-text-light), 0 -1px var(--nier-text-light), 0 1px var(--nier-text-light);
+}
+
+.player-bar.side-b .cap-pawn {
+  text-shadow: -1px 0 var(--nier-dark), 1px 0 var(--nier-dark), 0 -1px var(--nier-dark), 0 1px var(--nier-dark);
 }
 
 .player-bar .pcaptured .adv {
@@ -2560,7 +2546,7 @@ body[data-mode="online"] #toggle-live {
 
   .player-bar .pname {
     font-size: 11.5px;
-    max-width: min(29%, 94px);
+    max-width: min(38%, 18ch);
     margin-left: -1px;
   }
 
@@ -2572,6 +2558,10 @@ body[data-mode="online"] #toggle-live {
   .player-bar .pcaptured {
     font-size: 12.5px;
     letter-spacing: -1.5px;
+  }
+
+  .cap-pawn + .cap-pawn {
+    margin-left: -4.5px;
   }
 
   .player-bar .pcaptured .adv {

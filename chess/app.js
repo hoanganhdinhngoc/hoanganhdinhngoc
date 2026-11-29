@@ -889,8 +889,12 @@
     let html = '', mat = 0;
     ['q', 'r', 'b', 'n', 'p'].forEach(t => {
       const taken = Math.max(0, init[t] - count[opp][t]);
-      if (t === 'p' && taken > 1) {
-        html += '<span class="cap-pawn-stack" title="' + taken + '"><span class="cap-pawn-glyph">' + PIECE_GLYPH.p + '</span><span class="cap-pawn-cnt">' + taken + '</span></span>';
+      if (t === 'p' && taken > 0) {
+        let pawns = '';
+        for (let i = 0; i < taken; i++) {
+          pawns += '<span class="cap-pawn" style="z-index:' + (10 - i) + '">' + PIECE_GLYPH.p + '</span>';
+        }
+        html += '<span class="cap-pawn-group">' + pawns + '</span>';
       } else {
         html += PIECE_GLYPH[t].repeat(taken);
       }
