@@ -889,14 +889,12 @@
     let html = '', mat = 0;
     ['q', 'r', 'b', 'n', 'p'].forEach(t => {
       const taken = Math.max(0, init[t] - count[opp][t]);
-      if (t === 'p' && taken > 0) {
-        let pawns = '';
+      if (taken > 0) {
+        let items = '';
         for (let i = 0; i < taken; i++) {
-          pawns += '<span class="cap-pawn" style="z-index:' + (10 - i) + '">' + PIECE_GLYPH.p + '</span>';
+          items += '<span class="cap-piece" style="z-index:' + (10 - i) + '">' + PIECE_GLYPH[t] + '</span>';
         }
-        html += '<span class="cap-pawn-group">' + pawns + '</span>';
-      } else {
-        html += PIECE_GLYPH[t].repeat(taken);
+        html += '<span class="cap-group cap-' + t + '">' + items + '</span>';
       }
       mat += (count[color][t] - count[opp][t]) * Engine.VAL[t];
     });

@@ -550,29 +550,32 @@ button, input, select {
   opacity: 0.95;
 }
 
-.cap-pawn-group {
+.cap-group {
   display: inline-flex;
   align-items: center;
   letter-spacing: 0;
-  margin-left: 1px;
   flex-shrink: 0;
 }
 
-.cap-pawn {
+.cap-group + .cap-group {
+  margin-left: 1px;
+}
+
+.cap-piece {
   position: relative;
   display: inline-block;
   line-height: 1;
 }
 
-.cap-pawn + .cap-pawn {
+.cap-piece + .cap-piece {
   margin-left: -5px;
 }
 
-.player-bar.side-w .cap-pawn {
+.player-bar.side-w .cap-piece {
   text-shadow: -1px 0 var(--nier-text-light), 1px 0 var(--nier-text-light), 0 -1px var(--nier-text-light), 0 1px var(--nier-text-light);
 }
 
-.player-bar.side-b .cap-pawn {
+.player-bar.side-b .cap-piece {
   text-shadow: -1px 0 var(--nier-dark), 1px 0 var(--nier-dark), 0 -1px var(--nier-dark), 0 1px var(--nier-dark);
 }
 
@@ -2560,7 +2563,7 @@ body[data-mode="online"] #toggle-live {
     letter-spacing: -1.5px;
   }
 
-  .cap-pawn + .cap-pawn {
+  .cap-piece + .cap-piece {
     margin-left: -4.5px;
   }
 
