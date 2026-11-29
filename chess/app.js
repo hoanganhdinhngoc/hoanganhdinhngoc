@@ -55,6 +55,7 @@
     history: [],
     liveEval: false,
     annotMode: false,
+    annotColor: 'yellow',
     timeControl: 'none',
     clock: { enabled: false, w: 0, b: 0, inc: 0, last: 0, timer: null },
     paused: false,
@@ -87,6 +88,8 @@
   let annotDrag = null;
   const annotPathCache = new Map();
   let lastAnnotRenderSig = '';
+  let annotHold = null;
+  let annotHoldSuppressUntil = 0;
   let promoResolve = null;
   let confirmResolve = null;
   let matchNameResolve = null;
@@ -752,6 +755,31 @@
     annotPathCache.set(cacheKey, out);
     return out;
   }
+  function syncSquareHighlightMap(sqMap, hlMap, palette) {
+    Object.keys(sqMap).forEach(sq => {
+      const d = sqMap[sq];
+      if (!d) return;
+      const h = hlMap ? hlMap.get(sq) : null;
+      if (h) {
+        if (!d._annotHl) {
+          const el = document.createElement('span');
+          el.className = 'sq-annot-hl';
+          if (d.firstChild) d.insertBefore(el, d.firstChild);
+          else d.appendChild(el);
+          d._annotHl = el;
+        }
+        const colName = palette[h.color] ? h.color : 'yellow';
+        d._annotHl.style.background = palette[colName];
+        d._annotHl.style.opacity = h.preview ? '0.28' : '0.42';
+        d._annotHl.style.display = 'block';
+        d.dataset.annotColor = colName;
+      } else if (d._annotHl) {
+        d._annotHl.style.display = 'none';
+        if (d.dataset) delete d.dataset.annotColor;
+      }
+    });
+  }
+
   function renderUserAnnotations(previewItem) {
     const hlGroup = els.userAnnotHighlights;
     const arrGroup = els.userAnnotArrows;
@@ -760,6 +788,7 @@
       if (lastAnnotRenderSig !== '') {
         hlGroup.innerHTML = '';
         arrGroup.innerHTML = '';
+        syncSquareHighlightMap(squares, null, USER_ANNOT_COLORS);
         lastAnnotRenderSig = '';
       }
       return;
@@ -794,20 +823,7 @@
 
     hlGroup.innerHTML = '';
     arrGroup.innerHTML = '';
-
-    hlMap.forEach(h => {
-      const c = sqCenter(h.sq);
-      const col = Math.floor(c.x / 100);
-      const row = Math.floor(c.y / 100);
-      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-      rect.setAttribute('x', col * 100);
-      rect.setAttribute('y', row * 100);
-      rect.setAttribute('width', '100');
-      rect.setAttribute('height', '100');
-      rect.setAttribute('fill', USER_ANNOT_COLORS[h.color] || USER_ANNOT_COLORS.yellow);
-      rect.setAttribute('fill-opacity', h.preview ? '0.28' : '0.42');
-      hlGroup.appendChild(rect);
-    });
+    syncSquareHighlightMap(squares, hlMap, USER_ANNOT_COLORS);
 
     arrMap.forEach(a => {
       const p1 = sqCenter(a.from);
@@ -873,7 +889,11 @@
     let html = '', mat = 0;
     ['q', 'r', 'b', 'n', 'p'].forEach(t => {
       const taken = Math.max(0, init[t] - count[opp][t]);
-      html += PIECE_GLYPH[t].repeat(taken);
+      if (t === 'p' && taken > 1) {
+        html += '<span class="cap-pawn-stack" title="' + taken + '"><span class="cap-pawn-glyph">' + PIECE_GLYPH.p + '</span><span class="cap-pawn-cnt">' + taken + '</span></span>';
+      } else {
+        html += PIECE_GLYPH[t].repeat(taken);
+      }
       mat += (count[color][t] - count[opp][t]) * Engine.VAL[t];
     });
     if (mat > 0) html += '<span class="adv">+' + mat + '</span>';
@@ -898,9 +918,15 @@
      ------------------------------------------------------------------ */
   function squareFromPoint(x, y) {
     const r = els.board.getBoundingClientRect();
-    if (x < r.left || x >= r.right || y < r.top || y >= r.bottom) return null;
-    const col = Math.floor((x - r.left) / r.width * 8);
-    const row = Math.floor((y - r.top) / r.height * 8);
+    const bl = els.board.clientLeft || 0;
+    const bt = els.board.clientTop || 0;
+    const bw = els.board.clientWidth || r.width;
+    const bh = els.board.clientHeight || r.height;
+    const bx = r.left + bl;
+    const by = r.top + bt;
+    if (!bw || !bh || x < bx || x >= bx + bw || y < by || y >= by + bh) return null;
+    const col = Math.min(7, Math.max(0, Math.floor((x - bx) / bw * 8)));
+    const row = Math.min(7, Math.max(0, Math.floor((y - by) / bh * 8)));
     const file = S.orientation === 'w' ? col : 7 - col;
     const rank = S.orientation === 'w' ? 7 - row : row;
     return FILES[file] + (rank + 1);
@@ -945,9 +971,10 @@
       YoRHaAudio.init();
       const sq = squareFromPoint(e.clientX, e.clientY);
       if (!sq) return;
-      annotDrag = { id: e.pointerId, startSq: sq, curSq: sq, color: 'yellow', isTouchMode: true };
+      const touchCol = USER_ANNOT_COLORS[S.annotColor] ? S.annotColor : 'yellow';
+      annotDrag = { id: e.pointerId, startSq: sq, curSq: sq, color: touchCol, isTouchMode: true };
       try { els.board.setPointerCapture(e.pointerId); } catch (x) { /* */ }
-      renderUserAnnotations({ sq, color: 'yellow' });
+      renderUserAnnotations({ sq, color: touchCol });
       return;
     }
     if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
@@ -2911,13 +2938,145 @@
     renderMoveList();
   }
 
-  function syncAnnotToggleUI() {
+  function syncAnnotToggleUI(previewColor) {
     const tg = els.toggleAnnot;
     if (!tg) return;
+    const colKey = USER_ANNOT_COLORS[previewColor] ? previewColor : (USER_ANNOT_COLORS[S.annotColor] ? S.annotColor : 'yellow');
     tg.classList.toggle('on', !!S.annotMode);
     tg.setAttribute('aria-pressed', S.annotMode ? 'true' : 'false');
     const st = tg.querySelector('.tg-state');
     if (st) st.textContent = S.annotMode ? '[ON]' : '[OFF]';
+    const icon = tg.querySelector('.annot-arrow-icon') || tg.querySelector('i');
+    if (icon && icon.style) {
+      icon.style.color = S.annotMode ? USER_ANNOT_COLORS[colKey] : '';
+    }
+    const menu = els.annotColorMenu || $('annot-color-menu');
+    if (menu && menu.querySelectorAll) {
+      menu.querySelectorAll('.annot-color-opt').forEach(opt => {
+        const c = opt.dataset && opt.dataset.color;
+        opt.classList.toggle('active', c === S.annotColor);
+      });
+    }
+  }
+
+  function setAnnotColor(color) {
+    if (!USER_ANNOT_COLORS[color]) return;
+    S.annotColor = color;
+    syncAnnotToggleUI();
+  }
+
+  function openAnnotColorMenu() {
+    const menu = els.annotColorMenu || $('annot-color-menu');
+    if (!menu) return false;
+    if (!S.annotMode) {
+      setAnnotMode(true);
+      if (!S.annotMode) return false;
+    }
+    menu.classList.remove('hidden');
+    if (els.toggleAnnot) els.toggleAnnot.setAttribute('aria-expanded', 'true');
+    syncAnnotToggleUI();
+    updateAnnotMenuHover(null, null);
+    sound('open');
+    return true;
+  }
+
+  function closeAnnotColorMenu() {
+    const menu = els.annotColorMenu || $('annot-color-menu');
+    if (menu) {
+      menu.classList.add('hidden');
+      if (menu.querySelectorAll) menu.querySelectorAll('.annot-color-opt').forEach(opt => opt.classList.remove('hovered'));
+    }
+    if (els.toggleAnnot) els.toggleAnnot.setAttribute('aria-expanded', 'false');
+  }
+
+  function updateAnnotMenuHover(x, y) {
+    const menu = els.annotColorMenu || $('annot-color-menu');
+    if (!menu || !menu.querySelectorAll) return null;
+    const opts = Array.from(menu.querySelectorAll('.annot-color-opt'));
+    let matched = null;
+    if (typeof x === 'number' && typeof y === 'number') {
+      for (const opt of opts) {
+        const r = opt.getBoundingClientRect ? opt.getBoundingClientRect() : null;
+        if (r && r.width > 0 && x >= r.left - 24 && x <= r.right + 24 && y >= r.top && y <= r.bottom) {
+          matched = opt.dataset && opt.dataset.color;
+          break;
+        }
+      }
+    }
+    const targetColor = USER_ANNOT_COLORS[matched] ? matched : ((annotHold && annotHold.hoveredColor) || S.annotColor);
+    opts.forEach(opt => opt.classList.toggle('hovered', (opt.dataset && opt.dataset.color) === targetColor));
+    if (annotHold && annotHold.hoveredColor !== targetColor) {
+      annotHold.hoveredColor = targetColor;
+      syncAnnotToggleUI(targetColor);
+      sound('hover');
+    }
+    return matched;
+  }
+
+  function bindAnnotColorPicker() {
+    const btn = els.toggleAnnot;
+    if (!btn || !btn.addEventListener) return;
+    btn.addEventListener('contextmenu', (e) => { e.preventDefault(); });
+    btn.addEventListener('pointerdown', (e) => {
+      if (e.button === 2) return;
+      if (S.paused || S.review.active || ['bot', 'pvp', 'online', 'puzzle'].indexOf(S.mode) < 0) return;
+      if (annotHold && annotHold.timer) clearTimeout(annotHold.timer);
+      annotHold = {
+        id: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        menuOpen: false,
+        hoveredColor: S.annotColor,
+        timer: setTimeout(() => {
+          if (!annotHold || annotHold.menuOpen) return;
+          if (openAnnotColorMenu()) {
+            annotHold.menuOpen = true;
+            annotHold.hoveredColor = S.annotColor;
+          }
+        }, 260)
+      };
+    });
+
+    const onHoldMove = (e) => {
+      if (!annotHold || (annotHold.id != null && e.pointerId !== annotHold.id)) return;
+      if (!annotHold.menuOpen) {
+        const dy = (e.clientY || 0) - (annotHold.startY || 0);
+        if (dy > 16) {
+          if (annotHold.timer) { clearTimeout(annotHold.timer); annotHold.timer = null; }
+          if (openAnnotColorMenu()) {
+            annotHold.menuOpen = true;
+            annotHold.hoveredColor = S.annotColor;
+          }
+        }
+      }
+      if (annotHold.menuOpen) {
+        if (e.preventDefault) e.preventDefault();
+        updateAnnotMenuHover(e.clientX, e.clientY);
+      }
+    };
+
+    const onHoldEnd = (e) => {
+      if (!annotHold || (annotHold.id != null && e.pointerId != null && e.pointerId !== annotHold.id)) return;
+      if (annotHold.timer) { clearTimeout(annotHold.timer); annotHold.timer = null; }
+      const wasOpen = annotHold.menuOpen;
+      if (wasOpen) {
+        if (typeof e.clientX === 'number' && typeof e.clientY === 'number') {
+          updateAnnotMenuHover(e.clientX, e.clientY);
+        }
+        const chosen = USER_ANNOT_COLORS[annotHold.hoveredColor] ? annotHold.hoveredColor : S.annotColor;
+        annotHold = null;
+        closeAnnotColorMenu();
+        setAnnotColor(chosen);
+        sound('select');
+        annotHoldSuppressUntil = Date.now() + 350;
+      } else {
+        annotHold = null;
+      }
+    };
+
+    window.addEventListener('pointermove', onHoldMove);
+    window.addEventListener('pointerup', onHoldEnd);
+    window.addEventListener('pointercancel', onHoldEnd);
   }
 
   function setAnnotMode(on) {
@@ -2933,6 +3092,7 @@
       render();
     } else {
       S.annotMode = false;
+      closeAnnotColorMenu();
       syncAnnotToggleUI();
       clearUserAnnotations();
       sound('cancel');
@@ -3343,7 +3503,13 @@
     $('btn-takeback').onclick = takeback;
     $('btn-resign').onclick = resign;
     els.toggleLive.onclick = () => setLiveEval(!S.liveEval);
-    if (els.toggleAnnot) els.toggleAnnot.onclick = () => setAnnotMode(!S.annotMode);
+    if (els.toggleAnnot) {
+      els.toggleAnnot.onclick = () => {
+        if (Date.now() < annotHoldSuppressUntil) return;
+        setAnnotMode(!S.annotMode);
+      };
+    }
+    bindAnnotColorPicker();
 
     // Coach
     els.btnOptimal.onclick = showOptimal;
@@ -3469,6 +3635,7 @@
     els.botElo = $('bot-elo'); els.botDialogue = $('bot-dialogue');
     els.btnLang = $('btn-lang'); els.btnBgm = $('btn-bgm'); els.btnAudio = $('btn-audio'); els.toggleLive = $('toggle-live');
     els.toggleAnnot = $('toggle-annot');
+    els.annotColorMenu = $('annot-color-menu');
     els.tcSelect = $('tc-select');
 
     const settings = YStorage.getSettings();
@@ -3517,7 +3684,7 @@
     showMenuScreen, showGameScreen, showStudyScreen,
     newGame, loadPuzzle, startReview, applyLanguage, render, syncSettingsUI,
     syncBoardControlsPlacement,
-    setLiveEval, setAnnotMode, canInteract, askMatchName, autoSaveCurrentMatch, renderArchive,
+    setLiveEval, setAnnotMode, setAnnotColor, canInteract, askMatchName, autoSaveCurrentMatch, renderArchive,
     openOnlineModal, startOnlineGameFromRoomState, handleNewGameClick,
     drawArrows, clearArrows, clearUserAnnotations, userAnnotColor, canUseBoardAnnotations, buildAnnotArrowPath,
     takeback, resign, flip, showOptimal,

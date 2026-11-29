@@ -264,11 +264,19 @@
             <div class="sectionTitle side-box-header">
               <span id="side-box-title" data-i18n="ui.movesReview">BIÊN BẢN VÁN CỜ</span>
               <div class="side-box-header-actions">
-                <button id="toggle-annot" class="tool-btn analysis-toggle-btn annot-toggle-btn" type="button" aria-pressed="false">
-                  <i class="fas fa-location-arrow"></i>
-                  <span data-i18n="ui.annotMode">ANNOTATION</span>
-                  <b class="tg-state">[OFF]</b>
-                </button>
+                <div id="annot-toggle-wrap" class="annot-toggle-wrap">
+                  <button id="toggle-annot" class="tool-btn analysis-toggle-btn annot-toggle-btn" type="button" aria-pressed="false" aria-haspopup="menu" aria-expanded="false">
+                    <i class="fas fa-location-arrow annot-arrow-icon"></i>
+                    <span data-i18n="ui.annotMode">ANNOTATION</span>
+                    <b class="tg-state">[OFF]</b>
+                  </button>
+                  <div id="annot-color-menu" class="annot-color-menu hidden" role="menu" aria-label="Annotation Colors">
+                    <div class="annot-color-opt" role="menuitemradio" data-color="yellow"><span class="annot-color-dot" style="background:#C99A2E"></span><span class="annot-color-lbl" data-i18n="study.annotColor.yellow">Vàng</span></div>
+                    <div class="annot-color-opt" role="menuitemradio" data-color="green"><span class="annot-color-dot" style="background:#4E7A45"></span><span class="annot-color-lbl" data-i18n="study.annotColor.green">Xanh lá</span></div>
+                    <div class="annot-color-opt" role="menuitemradio" data-color="red"><span class="annot-color-dot" style="background:#B83A2D"></span><span class="annot-color-lbl" data-i18n="study.annotColor.red">Đỏ</span></div>
+                    <div class="annot-color-opt" role="menuitemradio" data-color="blue"><span class="annot-color-dot" style="background:#3A6EA5"></span><span class="annot-color-lbl" data-i18n="study.annotColor.blue">Xanh dương</span></div>
+                  </div>
+                </div>
                 <button id="toggle-live" class="tool-btn analysis-toggle-btn" type="button" aria-pressed="false">
                   <i class="fas fa-microscope"></i>
                   <span data-i18n="ui.liveEval">PHÂN TÍCH</span>

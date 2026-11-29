@@ -1,0 +1,2875 @@
+{
+  "format": "yorha-chess-study",
+  "version": 1,
+  "id": "st_1795706073064_xkt8",
+  "title": "20261126 Why Inaccurate?",
+  "initialFen": "2r2rk1/3n1ppp/p2bp3/1pP5/8/2NB1q2/PPQ2P2/R1B2RK1 b - - 0 1",
+  "startFen": "2r2rk1/3n1ppp/p2bp3/1pP5/8/2NB1q2/PPQ2P2/R1B2RK1 b - - 0 1",
+  "moves": [
+    {
+      "ply": 1,
+      "san": "Bh2+",
+      "uci": "d6h2",
+      "color": "b"
+    },
+    {
+      "ply": 2,
+      "san": "Kxh2",
+      "uci": "g1h2",
+      "color": "w"
+    },
+    {
+      "ply": 3,
+      "san": "Rxc5",
+      "uci": "c8c5",
+      "color": "b"
+    },
+    {
+      "ply": 4,
+      "san": "Bxh7+",
+      "uci": "d3h7",
+      "color": "w"
+    },
+    {
+      "ply": 5,
+      "san": "Kh8",
+      "uci": "g8h8",
+      "color": "b"
+    },
+    {
+      "ply": 6,
+      "san": "Bg6",
+      "uci": "h7g6",
+      "color": "w"
+    },
+    {
+      "ply": 7,
+      "san": "fxg6",
+      "uci": "f7g6",
+      "color": "b"
+    },
+    {
+      "ply": 8,
+      "san": "Nd5",
+      "uci": "c3d5",
+      "color": "w"
+    },
+    {
+      "ply": 9,
+      "san": "Rxc2",
+      "uci": "c5c2",
+      "color": "b"
+    },
+    {
+      "ply": 10,
+      "san": "Bd2",
+      "uci": "c1d2",
+      "color": "w"
+    },
+    {
+      "ply": 11,
+      "san": "Rxd2",
+      "uci": "c2d2",
+      "color": "b"
+    },
+    {
+      "ply": 12,
+      "san": "Nf6",
+      "uci": "d5f6",
+      "color": "w"
+    },
+    {
+      "ply": 13,
+      "san": "Rxf6",
+      "uci": "f8f6",
+      "color": "b"
+    },
+    {
+      "ply": 14,
+      "san": "Rac1",
+      "uci": "a1c1",
+      "color": "w"
+    },
+    {
+      "ply": 15,
+      "san": "Qh5+",
+      "uci": "f3h5",
+      "color": "b"
+    },
+    {
+      "ply": 16,
+      "san": "Kg1",
+      "uci": "h2g1",
+      "color": "w"
+    },
+    {
+      "ply": 17,
+      "san": "Qg5+",
+      "uci": "h5g5",
+      "color": "b"
+    },
+    {
+      "ply": 18,
+      "san": "Kh1",
+      "uci": "g1h1",
+      "color": "w"
+    },
+    {
+      "ply": 19,
+      "san": "Rfxf2",
+      "uci": "f6f2",
+      "color": "b"
+    },
+    {
+      "ply": 20,
+      "san": "Rc8+",
+      "uci": "c1c8",
+      "color": "w"
+    },
+    {
+      "ply": 21,
+      "san": "Kh7",
+      "uci": "h8h7",
+      "color": "b"
+    },
+    {
+      "ply": 22,
+      "san": "Rxf2",
+      "uci": "f1f2",
+      "color": "w"
+    },
+    {
+      "ply": 23,
+      "san": "Qh4+",
+      "uci": "g5h4",
+      "color": "b"
+    },
+    {
+      "ply": 24,
+      "san": "Kg1",
+      "uci": "h1g1",
+      "color": "w"
+    },
+    {
+      "ply": 25,
+      "san": "Qxf2+",
+      "uci": "h4f2",
+      "color": "b"
+    },
+    {
+      "ply": 26,
+      "san": "Kh1",
+      "uci": "g1h1",
+      "color": "w"
+    },
+    {
+      "ply": 27,
+      "san": "Qh2#",
+      "uci": "f2h2",
+      "color": "b"
+    }
+  ],
+  "createdAt": "2026-11-26T14:25:44.715Z",
+  "updatedAt": "2026-11-26T15:25:36.385Z",
+  "root": {
+    "id": "root",
+    "parentId": null,
+    "move": null,
+    "ply": 1,
+    "fen": "2r2rk1/3n1ppp/p2bp3/1pP5/8/2NB1q2/PPQ2P2/R1B2RK1 b - - 0 1",
+    "comment": "",
+    "evaluation": {
+      "fen": "2r2rk1/3n1ppp/p2bp3/1pP5/8/2NB1q2/PPQ2P2/R1B2RK1 b - - 0 1",
+      "source": "stockfish",
+      "depth": 13,
+      "bestUci": "f3g4",
+      "cpWhite": -9970,
+      "mate": -3,
+      "lines": [
+        {
+          "uci": "f3g4",
+          "pv": [
+            "f3g4",
+            "g1h1",
+            "g4h3",
+            "h1g1",
+            "h3h2"
+          ],
+          "cpWhite": -9970,
+          "mateWhite": -3
+        },
+        {
+          "uci": "c8c5",
+          "pv": [
+            "c8c5",
+            "d3h7",
+            "g8h8",
+            "h7f5",
+            "c5f5",
+            "c2f5",
+            "f3f5",
+            "f1d1"
+          ],
+          "cpWhite": -943,
+          "mateWhite": null
+        },
+        {
+          "uci": "d6e5",
+          "pv": [
+            "d6e5",
+            "d3h7"
+          ],
+          "cpWhite": -296,
+          "mateWhite": null
+        }
+      ],
+      "clsObj": null
+    },
+    "annotations": {
+      "arrows": [],
+      "highlights": []
+    },
+    "children": [
+      {
+        "id": "n_mwxp7dlv_h",
+        "parentId": "root",
+        "move": {
+          "san": "Bh2+",
+          "uci": "d6h2",
+          "from": "d6",
+          "to": "h2",
+          "promotion": null,
+          "color": "b",
+          "piece": "b",
+          "captured": null,
+          "flags": "n"
+        },
+        "ply": 2,
+        "fen": "2r2rk1/3n1ppp/p3p3/1pP5/8/2NB1q2/PPQ2P1b/R1B2RK1 w - - 1 2",
+        "comment": "",
+        "evaluation": {
+          "fen": "2r2rk1/3n1ppp/p3p3/1pP5/8/2NB1q2/PPQ2P1b/R1B2RK1 w - - 1 2",
+          "source": "stockfish",
+          "depth": 13,
+          "bestUci": "g1h2",
+          "cpWhite": -858,
+          "mate": null,
+          "lines": [
+            {
+              "uci": "g1h2",
+              "pv": [
+                "g1h2",
+                "c8c5",
+                "d3h7",
+                "g8h8",
+                "h7f5",
+                "c5f5",
+                "c2f5",
+                "e6f5"
+              ],
+              "cpWhite": -858,
+              "mateWhite": null
+            }
+          ],
+          "clsObj": {
+            "cls": "inaccuracy",
+            "cpl": 642,
+            "winDrop": 3.7,
+            "evalBefore": -9970,
+            "evalAfter": -858,
+            "winBefore": 99.60225143948907,
+            "winAfter": 95.92706635437781,
+            "bestUci": "f3g4",
+            "bestSan": "Qg4+",
+            "isBest": false,
+            "critical": true,
+            "accuracy": 84.74450423228019
+          }
+        },
+        "annotations": {
+          "arrows": [],
+          "highlights": []
+        },
+        "children": [
+          {
+            "id": "n_mwxp8cbg_i",
+            "parentId": "n_mwxp7dlv_h",
+            "move": {
+              "san": "Kxh2",
+              "uci": "g1h2",
+              "from": "g1",
+              "to": "h2",
+              "promotion": null,
+              "color": "w",
+              "piece": "k",
+              "captured": "b",
+              "flags": "c"
+            },
+            "ply": 3,
+            "fen": "2r2rk1/3n1ppp/p3p3/1pP5/8/2NB1q2/PPQ2P1K/R1B2R2 b - - 0 2",
+            "comment": "",
+            "evaluation": {
+              "fen": "2r2rk1/3n1ppp/p3p3/1pP5/8/2NB1q2/PPQ2P1K/R1B2R2 b - - 0 2",
+              "source": "stockfish",
+              "depth": 12,
+              "bestUci": "c8c5",
+              "cpWhite": -871,
+              "mate": null,
+              "lines": [
+                {
+                  "uci": "c8c5",
+                  "pv": [
+                    "c8c5",
+                    "d3h7",
+                    "g8h8",
+                    "h7f5",
+                    "c5f5",
+                    "c2f5",
+                    "e6f5",
+                    "c1e3"
+                  ],
+                  "cpWhite": -871,
+                  "mateWhite": null
+                },
+                {
+                  "uci": "f3h5",
+                  "pv": [
+                    "f3h5",
+                    "h2g3"
+                  ],
+                  "cpWhite": 540,
+                  "mateWhite": null
+                },
+                {
+                  "uci": "d7c5",
+                  "pv": [
+                    "d7c5",
+                    "d3e2",
+                    "f3f6",
+                    "c1e3",
+                    "b5b4",
+                    "c3a4",
+                    "f6e5",
+                    "h2g2"
+                  ],
+                  "cpWhite": 450,
+                  "mateWhite": null
+                }
+              ],
+              "clsObj": {
+                "cls": "best",
+                "cpl": 0,
+                "winDrop": 0,
+                "evalBefore": -858,
+                "evalAfter": -858,
+                "winBefore": 4.0729336456222,
+                "winAfter": 4.0729336456222,
+                "bestUci": "g1h2",
+                "bestSan": "Kxh2",
+                "isBest": true,
+                "critical": false,
+                "accuracy": 100
+              }
+            },
+            "annotations": {
+              "arrows": [],
+              "highlights": []
+            },
+            "children": [
+              {
+                "id": "n_mwxp8ea5_j",
+                "parentId": "n_mwxp8cbg_i",
+                "move": {
+                  "san": "Rxc5",
+                  "uci": "c8c5",
+                  "from": "c8",
+                  "to": "c5",
+                  "promotion": null,
+                  "color": "b",
+                  "piece": "r",
+                  "captured": "p",
+                  "flags": "c"
+                },
+                "ply": 4,
+                "fen": "5rk1/3n1ppp/p3p3/1pr5/8/2NB1q2/PPQ2P1K/R1B2R2 w - - 0 3",
+                "comment": "",
+                "evaluation": {
+                  "fen": "5rk1/3n1ppp/p3p3/1pr5/8/2NB1q2/PPQ2P1K/R1B2R2 w - - 0 3",
+                  "source": "stockfish",
+                  "depth": 13,
+                  "bestUci": "d3h7",
+                  "cpWhite": -908,
+                  "mate": null,
+                  "lines": [
+                    {
+                      "uci": "d3h7",
+                      "pv": [
+                        "d3h7",
+                        "g8h8",
+                        "h7f5",
+                        "c5f5",
+                        "c2f5",
+                        "e6f5",
+                        "c3b5",
+                        "a6b5"
+                      ],
+                      "cpWhite": -908,
+                      "mateWhite": null
+                    },
+                    {
+                      "uci": "c3d5",
+                      "pv": [
+                        "c3d5",
+                        "c5d5",
+                        "d3h7",
+                        "g8h8",
+                        "h7f5",
+                        "d5f5",
+                        "c2f5",
+                        "e6f5"
+                      ],
+                      "cpWhite": -1015,
+                      "mateWhite": null
+                    },
+                    {
+                      "uci": "d3f5",
+                      "pv": [
+                        "d3f5",
+                        "c5f5",
+                        "c2f5",
+                        "e6f5",
+                        "c3b5",
+                        "a6b5",
+                        "a2a4",
+                        "f3h5"
+                      ],
+                      "cpWhite": -1040,
+                      "mateWhite": null
+                    }
+                  ],
+                  "clsObj": {
+                    "cls": "great",
+                    "cpl": 0,
+                    "winDrop": 0,
+                    "evalBefore": -871,
+                    "evalAfter": -871,
+                    "winBefore": 96.11002792333144,
+                    "winAfter": 96.11002792333144,
+                    "bestUci": "c8c5",
+                    "bestSan": "Rxc5",
+                    "isBest": true,
+                    "critical": false,
+                    "accuracy": 100
+                  }
+                },
+                "annotations": {
+                  "arrows": [],
+                  "highlights": []
+                },
+                "children": [
+                  {
+                    "id": "n_mwxp8fzz_k",
+                    "parentId": "n_mwxp8ea5_j",
+                    "move": {
+                      "san": "Bxh7+",
+                      "uci": "d3h7",
+                      "from": "d3",
+                      "to": "h7",
+                      "promotion": null,
+                      "color": "w",
+                      "piece": "b",
+                      "captured": "p",
+                      "flags": "c"
+                    },
+                    "ply": 5,
+                    "fen": "5rk1/3n1ppB/p3p3/1pr5/8/2N2q2/PPQ2P1K/R1B2R2 b - - 0 3",
+                    "comment": "",
+                    "evaluation": {
+                      "fen": "5rk1/3n1ppB/p3p3/1pr5/8/2N2q2/PPQ2P1K/R1B2R2 b - - 0 3",
+                      "source": "stockfish",
+                      "depth": 13,
+                      "bestUci": "g8h8",
+                      "cpWhite": -919,
+                      "mate": null,
+                      "lines": [
+                        {
+                          "uci": "g8h8",
+                          "pv": [
+                            "g8h8",
+                            "h7f5",
+                            "c5f5",
+                            "c2f5",
+                            "e6f5",
+                            "c3d5",
+                            "f3d5",
+                            "h2g3"
+                          ],
+                          "cpWhite": -919,
+                          "mateWhite": null
+                        }
+                      ],
+                      "clsObj": {
+                        "cls": "best",
+                        "cpl": 0,
+                        "winDrop": 0,
+                        "evalBefore": -908,
+                        "evalAfter": -908,
+                        "winBefore": 3.411430701868831,
+                        "winAfter": 3.411430701868831,
+                        "bestUci": "d3h7",
+                        "bestSan": "Bxh7+",
+                        "isBest": true,
+                        "critical": false,
+                        "accuracy": 100
+                      }
+                    },
+                    "annotations": {
+                      "arrows": [],
+                      "highlights": []
+                    },
+                    "children": [
+                      {
+                        "id": "n_mwxp8h8n_l",
+                        "parentId": "n_mwxp8fzz_k",
+                        "move": {
+                          "san": "Kh8",
+                          "uci": "g8h8",
+                          "from": "g8",
+                          "to": "h8",
+                          "promotion": null,
+                          "color": "b",
+                          "piece": "k",
+                          "captured": null,
+                          "flags": "n"
+                        },
+                        "ply": 6,
+                        "fen": "5r1k/3n1ppB/p3p3/1pr5/8/2N2q2/PPQ2P1K/R1B2R2 w - - 1 4",
+                        "comment": "",
+                        "evaluation": {
+                          "fen": "5r1k/3n1ppB/p3p3/1pr5/8/2N2q2/PPQ2P1K/R1B2R2 w - - 1 4",
+                          "source": "stockfish",
+                          "depth": 13,
+                          "bestUci": "h7g6",
+                          "cpWhite": -739,
+                          "mate": null,
+                          "lines": [
+                            {
+                              "uci": "h7g6",
+                              "pv": [
+                                "h7g6",
+                                "f7g6",
+                                "c2g6",
+                                "c5h5",
+                                "g6h5",
+                                "f3h5",
+                                "h2g2",
+                                "f8f6"
+                              ],
+                              "cpWhite": -739,
+                              "mateWhite": null
+                            },
+                            {
+                              "uci": "h7f5",
+                              "pv": [
+                                "h7f5",
+                                "c5f5",
+                                "c2f5",
+                                "e6f5",
+                                "c3b5",
+                                "a6b5",
+                                "a2a4",
+                                "f3h5"
+                              ],
+                              "cpWhite": -933,
+                              "mateWhite": null
+                            },
+                            {
+                              "uci": "c3d5",
+                              "pv": [
+                                "c3d5",
+                                "c5d5",
+                                "h7f5",
+                                "d5f5",
+                                "c2f5",
+                                "e6f5",
+                                "a2a4",
+                                "f3h5"
+                              ],
+                              "cpWhite": -1015,
+                              "mateWhite": null
+                            }
+                          ],
+                          "clsObj": {
+                            "cls": "best",
+                            "cpl": 0,
+                            "winDrop": 0,
+                            "evalBefore": -919,
+                            "evalAfter": -919,
+                            "winBefore": 96.71953913116904,
+                            "winAfter": 96.71953913116904,
+                            "bestUci": "g8h8",
+                            "bestSan": "Kh8",
+                            "isBest": true,
+                            "critical": false,
+                            "accuracy": 100
+                          }
+                        },
+                        "annotations": {
+                          "arrows": [],
+                          "highlights": []
+                        },
+                        "children": [
+                          {
+                            "id": "n_mwxp8id8_m",
+                            "parentId": "n_mwxp8h8n_l",
+                            "move": {
+                              "san": "Bg6",
+                              "uci": "h7g6",
+                              "from": "h7",
+                              "to": "g6",
+                              "promotion": null,
+                              "color": "w",
+                              "piece": "b",
+                              "captured": null,
+                              "flags": "n"
+                            },
+                            "ply": 7,
+                            "fen": "5r1k/3n1pp1/p3p1B1/1pr5/8/2N2q2/PPQ2P1K/R1B2R2 b - - 2 4",
+                            "comment": "",
+                            "evaluation": {
+                              "fen": "5r1k/3n1pp1/p3p1B1/1pr5/8/2N2q2/PPQ2P1K/R1B2R2 b - - 2 4",
+                              "source": "stockfish",
+                              "depth": 13,
+                              "bestUci": "f7g6",
+                              "cpWhite": -1387,
+                              "mate": null,
+                              "lines": [
+                                {
+                                  "uci": "f7g6",
+                                  "pv": [
+                                    "f7g6",
+                                    "c2g6",
+                                    "c5h5",
+                                    "g6h5",
+                                    "f3h5",
+                                    "h2g2",
+                                    "h5g4",
+                                    "g2h1"
+                                  ],
+                                  "cpWhite": -1387,
+                                  "mateWhite": null
+                                },
+                                {
+                                  "uci": "d7e5",
+                                  "pv": [
+                                    "d7e5",
+                                    "c2e4"
+                                  ],
+                                  "cpWhite": 215,
+                                  "mateWhite": null
+                                },
+                                {
+                                  "uci": "b5b4",
+                                  "pv": [
+                                    "b5b4",
+                                    "c2e4",
+                                    "f7g6",
+                                    "e4f3",
+                                    "f8f3",
+                                    "c3e4",
+                                    "c5c2",
+                                    "h2g2"
+                                  ],
+                                  "cpWhite": 207,
+                                  "mateWhite": null
+                                }
+                              ],
+                              "clsObj": {
+                                "cls": "best",
+                                "cpl": 0,
+                                "winDrop": 0,
+                                "evalBefore": -739,
+                                "evalAfter": -739,
+                                "winBefore": 6.17421988176347,
+                                "winAfter": 6.17421988176347,
+                                "bestUci": "h7g6",
+                                "bestSan": "Bg6",
+                                "isBest": true,
+                                "critical": false,
+                                "accuracy": 100
+                              }
+                            },
+                            "annotations": {
+                              "arrows": [],
+                              "highlights": []
+                            },
+                            "children": [
+                              {
+                                "id": "n_mwxp8jt0_n",
+                                "parentId": "n_mwxp8id8_m",
+                                "move": {
+                                  "san": "fxg6",
+                                  "uci": "f7g6",
+                                  "from": "f7",
+                                  "to": "g6",
+                                  "promotion": null,
+                                  "color": "b",
+                                  "piece": "p",
+                                  "captured": "b",
+                                  "flags": "c"
+                                },
+                                "ply": 8,
+                                "fen": "5r1k/3n2p1/p3p1p1/1pr5/8/2N2q2/PPQ2P1K/R1B2R2 w - - 0 5",
+                                "comment": "",
+                                "evaluation": {
+                                  "fen": "5r1k/3n2p1/p3p1p1/1pr5/8/2N2q2/PPQ2P1K/R1B2R2 w - - 0 5",
+                                  "source": "stockfish",
+                                  "depth": 13,
+                                  "bestUci": "c3d5",
+                                  "cpWhite": -2086,
+                                  "mate": null,
+                                  "lines": [
+                                    {
+                                      "uci": "c3d5",
+                                      "pv": [
+                                        "c3d5",
+                                        "c5c2",
+                                        "c1h6",
+                                        "g7h6",
+                                        "d5b6",
+                                        "c2f2",
+                                        "f1f2",
+                                        "f3f2"
+                                      ],
+                                      "cpWhite": -2086,
+                                      "mateWhite": null
+                                    },
+                                    {
+                                      "uci": "c2g6",
+                                      "pv": [
+                                        "c2g6",
+                                        "c5h5",
+                                        "g6h5",
+                                        "f3h5",
+                                        "h2g2",
+                                        "h5g4",
+                                        "g2h1",
+                                        "f8f3"
+                                      ],
+                                      "cpWhite": -9920,
+                                      "mateWhite": -8
+                                    },
+                                    {
+                                      "uci": "c2f5",
+                                      "pv": [
+                                        "c2f5",
+                                        "f8f5",
+                                        "a2a4",
+                                        "f5h5",
+                                        "h2g1",
+                                        "h5h1"
+                                      ],
+                                      "cpWhite": -9970,
+                                      "mateWhite": -3
+                                    }
+                                  ],
+                                  "clsObj": {
+                                    "cls": "best",
+                                    "cpl": 0,
+                                    "winDrop": 0,
+                                    "evalBefore": -1387,
+                                    "evalAfter": -1387,
+                                    "winBefore": 99.39824835502785,
+                                    "winAfter": 99.39824835502785,
+                                    "bestUci": "f7g6",
+                                    "bestSan": "fxg6",
+                                    "isBest": true,
+                                    "critical": false,
+                                    "accuracy": 100
+                                  }
+                                },
+                                "annotations": {
+                                  "arrows": [],
+                                  "highlights": []
+                                },
+                                "children": [
+                                  {
+                                    "id": "n_mwxp8l0r_o",
+                                    "parentId": "n_mwxp8jt0_n",
+                                    "move": {
+                                      "san": "Nd5",
+                                      "uci": "c3d5",
+                                      "from": "c3",
+                                      "to": "d5",
+                                      "promotion": null,
+                                      "color": "w",
+                                      "piece": "n",
+                                      "captured": null,
+                                      "flags": "n"
+                                    },
+                                    "ply": 9,
+                                    "fen": "5r1k/3n2p1/p3p1p1/1prN4/8/5q2/PPQ2P1K/R1B2R2 b - - 1 5",
+                                    "comment": "",
+                                    "evaluation": {
+                                      "fen": "5r1k/3n2p1/p3p1p1/1prN4/8/5q2/PPQ2P1K/R1B2R2 b - - 1 5",
+                                      "source": "stockfish",
+                                      "depth": 13,
+                                      "bestUci": "c5c2",
+                                      "cpWhite": -2135,
+                                      "mate": null,
+                                      "lines": [
+                                        {
+                                          "uci": "c5c2",
+                                          "pv": [
+                                            "c5c2",
+                                            "c1h6",
+                                            "g7h6",
+                                            "d5e7",
+                                            "c2f2",
+                                            "f1f2",
+                                            "f3f2",
+                                            "h2h1"
+                                          ],
+                                          "cpWhite": -2135,
+                                          "mateWhite": null
+                                        },
+                                        {
+                                          "uci": "c5d5",
+                                          "pv": [
+                                            "c5d5",
+                                            "c2g6",
+                                            "d5h5",
+                                            "g6h5",
+                                            "f3h5",
+                                            "h2g2",
+                                            "h5g4",
+                                            "g2h1"
+                                          ],
+                                          "cpWhite": -1923,
+                                          "mateWhite": null
+                                        },
+                                        {
+                                          "uci": "f3h5",
+                                          "pv": [
+                                            "f3h5",
+                                            "h2g1",
+                                            "h5g4",
+                                            "g1h1",
+                                            "c5c2",
+                                            "d5f4",
+                                            "f8f4",
+                                            "c1f4"
+                                          ],
+                                          "cpWhite": -1549,
+                                          "mateWhite": null
+                                        }
+                                      ],
+                                      "clsObj": {
+                                        "cls": "best",
+                                        "cpl": 0,
+                                        "winDrop": 0,
+                                        "evalBefore": -2086,
+                                        "evalAfter": -2086,
+                                        "winBefore": 0.39774856051092655,
+                                        "winAfter": 0.39774856051092655,
+                                        "bestUci": "c3d5",
+                                        "bestSan": "Nd5",
+                                        "isBest": true,
+                                        "critical": false,
+                                        "accuracy": 100
+                                      }
+                                    },
+                                    "annotations": {
+                                      "arrows": [],
+                                      "highlights": []
+                                    },
+                                    "children": [
+                                      {
+                                        "id": "n_mwxp8mbq_p",
+                                        "parentId": "n_mwxp8l0r_o",
+                                        "move": {
+                                          "san": "Rxc2",
+                                          "uci": "c5c2",
+                                          "from": "c5",
+                                          "to": "c2",
+                                          "promotion": null,
+                                          "color": "b",
+                                          "piece": "r",
+                                          "captured": "q",
+                                          "flags": "c"
+                                        },
+                                        "ply": 10,
+                                        "fen": "5r1k/3n2p1/p3p1p1/1p1N4/8/5q2/PPr2P1K/R1B2R2 w - - 0 6",
+                                        "comment": "",
+                                        "evaluation": {
+                                          "fen": "5r1k/3n2p1/p3p1p1/1p1N4/8/5q2/PPr2P1K/R1B2R2 w - - 0 6",
+                                          "source": "stockfish",
+                                          "depth": 13,
+                                          "bestUci": "c1d2",
+                                          "cpWhite": -9890,
+                                          "mate": -11,
+                                          "lines": [
+                                            {
+                                              "uci": "c1d2",
+                                              "pv": [
+                                                "c1d2",
+                                                "c2d2",
+                                                "d5f6",
+                                                "f8f6",
+                                                "a1c1",
+                                                "d2f2",
+                                                "f1f2",
+                                                "f3f2"
+                                              ],
+                                              "cpWhite": -9890,
+                                              "mateWhite": -11
+                                            },
+                                            {
+                                              "uci": "d5f6",
+                                              "pv": [
+                                                "d5f6",
+                                                "f8f6",
+                                                "c1h6",
+                                                "g7h6",
+                                                "a1d1",
+                                                "c2f2",
+                                                "f1f2",
+                                                "f3f2"
+                                              ],
+                                              "cpWhite": -9900,
+                                              "mateWhite": -10
+                                            },
+                                            {
+                                              "uci": "c1h6",
+                                              "pv": [
+                                                "c1h6",
+                                                "f3h5",
+                                                "h2g1",
+                                                "h5g4",
+                                                "g1h1",
+                                                "f8f2",
+                                                "h6g7",
+                                                "h8g7"
+                                              ],
+                                              "cpWhite": -9930,
+                                              "mateWhite": -7
+                                            }
+                                          ],
+                                          "clsObj": {
+                                            "cls": "best",
+                                            "cpl": 0,
+                                            "winDrop": 0,
+                                            "evalBefore": -2135,
+                                            "evalAfter": -2135,
+                                            "winBefore": 99.60225143948907,
+                                            "winAfter": 99.60225143948907,
+                                            "bestUci": "c5c2",
+                                            "bestSan": "Rxc2",
+                                            "isBest": true,
+                                            "critical": false,
+                                            "accuracy": 100
+                                          }
+                                        },
+                                        "annotations": {
+                                          "arrows": [],
+                                          "highlights": []
+                                        },
+                                        "children": [
+                                          {
+                                            "id": "n_mwxp8ojm_q",
+                                            "parentId": "n_mwxp8mbq_p",
+                                            "move": {
+                                              "san": "Bd2",
+                                              "uci": "c1d2",
+                                              "from": "c1",
+                                              "to": "d2",
+                                              "promotion": null,
+                                              "color": "w",
+                                              "piece": "b",
+                                              "captured": null,
+                                              "flags": "n"
+                                            },
+                                            "ply": 11,
+                                            "fen": "5r1k/3n2p1/p3p1p1/1p1N4/8/5q2/PPrB1P1K/R4R2 b - - 1 6",
+                                            "comment": "",
+                                            "evaluation": {
+                                              "fen": "5r1k/3n2p1/p3p1p1/1p1N4/8/5q2/PPrB1P1K/R4R2 b - - 1 6",
+                                              "source": "stockfish",
+                                              "depth": 13,
+                                              "bestUci": "c2d2",
+                                              "cpWhite": -9890,
+                                              "mate": -11,
+                                              "lines": [
+                                                {
+                                                  "uci": "c2d2",
+                                                  "pv": [
+                                                    "c2d2",
+                                                    "d5f6",
+                                                    "f8f6",
+                                                    "a1c1",
+                                                    "d2f2",
+                                                    "f1f2",
+                                                    "f3f2",
+                                                    "h2h1"
+                                                  ],
+                                                  "cpWhite": -9890,
+                                                  "mateWhite": -11
+                                                },
+                                                {
+                                                  "uci": "e6d5",
+                                                  "pv": [
+                                                    "e6d5",
+                                                    "h2g1",
+                                                    "f3g4",
+                                                    "g1h1",
+                                                    "d7e5",
+                                                    "f2f3",
+                                                    "g4h3",
+                                                    "h1g1"
+                                                  ],
+                                                  "cpWhite": -2333,
+                                                  "mateWhite": null
+                                                },
+                                                {
+                                                  "uci": "f3d5",
+                                                  "pv": [
+                                                    "f3d5",
+                                                    "a1d1",
+                                                    "c2d2",
+                                                    "d1d2",
+                                                    "d5d2",
+                                                    "h2g2",
+                                                    "d2b2",
+                                                    "a2a3"
+                                                  ],
+                                                  "cpWhite": -2042,
+                                                  "mateWhite": null
+                                                }
+                                              ],
+                                              "clsObj": {
+                                                "cls": "best",
+                                                "cpl": 0,
+                                                "winDrop": 0,
+                                                "evalBefore": -9890,
+                                                "evalAfter": -9890,
+                                                "winBefore": 0.39774856051092655,
+                                                "winAfter": 0.39774856051092655,
+                                                "bestUci": "c1d2",
+                                                "bestSan": "Bd2",
+                                                "isBest": true,
+                                                "critical": false,
+                                                "accuracy": 100
+                                              }
+                                            },
+                                            "annotations": {
+                                              "arrows": [],
+                                              "highlights": []
+                                            },
+                                            "children": [
+                                              {
+                                                "id": "n_mwxp8pfr_r",
+                                                "parentId": "n_mwxp8ojm_q",
+                                                "move": {
+                                                  "san": "Rxd2",
+                                                  "uci": "c2d2",
+                                                  "from": "c2",
+                                                  "to": "d2",
+                                                  "promotion": null,
+                                                  "color": "b",
+                                                  "piece": "r",
+                                                  "captured": "b",
+                                                  "flags": "c"
+                                                },
+                                                "ply": 12,
+                                                "fen": "5r1k/3n2p1/p3p1p1/1p1N4/8/5q2/PP1r1P1K/R4R2 w - - 0 7",
+                                                "comment": "",
+                                                "evaluation": {
+                                                  "fen": "5r1k/3n2p1/p3p1p1/1p1N4/8/5q2/PP1r1P1K/R4R2 w - - 0 7",
+                                                  "source": "stockfish",
+                                                  "depth": 13,
+                                                  "bestUci": "d5f6",
+                                                  "cpWhite": -9900,
+                                                  "mate": -10,
+                                                  "lines": [
+                                                    {
+                                                      "uci": "d5f6",
+                                                      "pv": [
+                                                        "d5f6",
+                                                        "f8f6",
+                                                        "a1c1",
+                                                        "d2f2",
+                                                        "f1f2",
+                                                        "f3f2",
+                                                        "h2h1",
+                                                        "f2h4"
+                                                      ],
+                                                      "cpWhite": -9900,
+                                                      "mateWhite": -10
+                                                    },
+                                                    {
+                                                      "uci": "d5e7",
+                                                      "pv": [
+                                                        "d5e7",
+                                                        "f3h5",
+                                                        "h2g1",
+                                                        "d7e5",
+                                                        "e7g6",
+                                                        "h5g6",
+                                                        "g1h1",
+                                                        "f8f2"
+                                                      ],
+                                                      "cpWhite": -9940,
+                                                      "mateWhite": -6
+                                                    },
+                                                    {
+                                                      "uci": "a1e1",
+                                                      "pv": [
+                                                        "a1e1",
+                                                        "f3h5",
+                                                        "h2g1",
+                                                        "h5g4",
+                                                        "g1h1",
+                                                        "f8f2",
+                                                        "f1f2",
+                                                        "g4h4"
+                                                      ],
+                                                      "cpWhite": -9940,
+                                                      "mateWhite": -6
+                                                    }
+                                                  ],
+                                                  "clsObj": {
+                                                    "cls": "best",
+                                                    "cpl": 0,
+                                                    "winDrop": 0,
+                                                    "evalBefore": -9890,
+                                                    "evalAfter": -9890,
+                                                    "winBefore": 99.60225143948907,
+                                                    "winAfter": 99.60225143948907,
+                                                    "bestUci": "c2d2",
+                                                    "bestSan": "Rxd2",
+                                                    "isBest": true,
+                                                    "critical": false,
+                                                    "accuracy": 100
+                                                  }
+                                                },
+                                                "annotations": {
+                                                  "arrows": [],
+                                                  "highlights": []
+                                                },
+                                                "children": [
+                                                  {
+                                                    "id": "n_mwxp8qpb_s",
+                                                    "parentId": "n_mwxp8pfr_r",
+                                                    "move": {
+                                                      "san": "Nf6",
+                                                      "uci": "d5f6",
+                                                      "from": "d5",
+                                                      "to": "f6",
+                                                      "promotion": null,
+                                                      "color": "w",
+                                                      "piece": "n",
+                                                      "captured": null,
+                                                      "flags": "n"
+                                                    },
+                                                    "ply": 13,
+                                                    "fen": "5r1k/3n2p1/p3pNp1/1p6/8/5q2/PP1r1P1K/R4R2 b - - 1 7",
+                                                    "comment": "",
+                                                    "evaluation": {
+                                                      "fen": "5r1k/3n2p1/p3pNp1/1p6/8/5q2/PP1r1P1K/R4R2 b - - 1 7",
+                                                      "source": "stockfish",
+                                                      "depth": 13,
+                                                      "bestUci": "f8f6",
+                                                      "cpWhite": -9900,
+                                                      "mate": -10,
+                                                      "lines": [
+                                                        {
+                                                          "uci": "f8f6",
+                                                          "pv": [
+                                                            "f8f6",
+                                                            "a1c1",
+                                                            "d2f2",
+                                                            "f1f2",
+                                                            "f3f2",
+                                                            "h2h1",
+                                                            "f2h4",
+                                                            "h1g1"
+                                                          ],
+                                                          "cpWhite": -9900,
+                                                          "mateWhite": -10
+                                                        },
+                                                        {
+                                                          "uci": "d2f2",
+                                                          "pv": [
+                                                            "d2f2",
+                                                            "f1f2",
+                                                            "f3f2",
+                                                            "h2h1",
+                                                            "f2f6",
+                                                            "a1c1",
+                                                            "f6h4",
+                                                            "h1g1"
+                                                          ],
+                                                          "cpWhite": -9900,
+                                                          "mateWhite": -10
+                                                        },
+                                                        {
+                                                          "uci": "f3f6",
+                                                          "pv": [
+                                                            "f3f6",
+                                                            "a1c1",
+                                                            "d2f2",
+                                                            "f1f2",
+                                                            "f6f2",
+                                                            "h2h1",
+                                                            "f2h4",
+                                                            "h1g1"
+                                                          ],
+                                                          "cpWhite": -9900,
+                                                          "mateWhite": -10
+                                                        }
+                                                      ],
+                                                      "clsObj": {
+                                                        "cls": "best",
+                                                        "cpl": 0,
+                                                        "winDrop": 0,
+                                                        "evalBefore": -9900,
+                                                        "evalAfter": -9900,
+                                                        "winBefore": 0.39774856051092655,
+                                                        "winAfter": 0.39774856051092655,
+                                                        "bestUci": "d5f6",
+                                                        "bestSan": "Nf6",
+                                                        "isBest": true,
+                                                        "critical": false,
+                                                        "accuracy": 100
+                                                      }
+                                                    },
+                                                    "annotations": {
+                                                      "arrows": [],
+                                                      "highlights": []
+                                                    },
+                                                    "children": [
+                                                      {
+                                                        "id": "n_mwxp8rk5_t",
+                                                        "parentId": "n_mwxp8qpb_s",
+                                                        "move": {
+                                                          "san": "Rxf6",
+                                                          "uci": "f8f6",
+                                                          "from": "f8",
+                                                          "to": "f6",
+                                                          "promotion": null,
+                                                          "color": "b",
+                                                          "piece": "r",
+                                                          "captured": "n",
+                                                          "flags": "c"
+                                                        },
+                                                        "ply": 14,
+                                                        "fen": "7k/3n2p1/p3prp1/1p6/8/5q2/PP1r1P1K/R4R2 w - - 0 8",
+                                                        "comment": "",
+                                                        "evaluation": {
+                                                          "fen": "7k/3n2p1/p3prp1/1p6/8/5q2/PP1r1P1K/R4R2 w - - 0 8",
+                                                          "source": "stockfish",
+                                                          "depth": 13,
+                                                          "bestUci": "a1c1",
+                                                          "cpWhite": -9910,
+                                                          "mate": -9,
+                                                          "lines": [
+                                                            {
+                                                              "uci": "a1c1",
+                                                              "pv": [
+                                                                "a1c1",
+                                                                "d2f2",
+                                                                "f1f2",
+                                                                "f3f2",
+                                                                "h2h1",
+                                                                "f2h4",
+                                                                "h1g1",
+                                                                "h4g5"
+                                                              ],
+                                                              "cpWhite": -9910,
+                                                              "mateWhite": -9
+                                                            },
+                                                            {
+                                                              "uci": "a1e1",
+                                                              "pv": [
+                                                                "a1e1",
+                                                                "f6f4",
+                                                                "e1e4",
+                                                                "f3e4",
+                                                                "a2a3",
+                                                                "f4h4",
+                                                                "h2g3",
+                                                                "e4g4"
+                                                              ],
+                                                              "cpWhite": -9960,
+                                                              "mateWhite": -4
+                                                            },
+                                                            {
+                                                              "uci": "a2a3",
+                                                              "pv": [
+                                                                "a2a3",
+                                                                "d2f2",
+                                                                "f1f2",
+                                                                "f3f2",
+                                                                "h2h3",
+                                                                "f6f3",
+                                                                "h3g4",
+                                                                "f2g3"
+                                                              ],
+                                                              "cpWhite": -9960,
+                                                              "mateWhite": -4
+                                                            }
+                                                          ],
+                                                          "clsObj": {
+                                                            "cls": "best",
+                                                            "cpl": 0,
+                                                            "winDrop": 0,
+                                                            "evalBefore": -9900,
+                                                            "evalAfter": -9900,
+                                                            "winBefore": 99.60225143948907,
+                                                            "winAfter": 99.60225143948907,
+                                                            "bestUci": "f8f6",
+                                                            "bestSan": "Rxf6",
+                                                            "isBest": true,
+                                                            "critical": false,
+                                                            "accuracy": 100
+                                                          }
+                                                        },
+                                                        "annotations": {
+                                                          "arrows": [],
+                                                          "highlights": []
+                                                        },
+                                                        "children": [
+                                                          {
+                                                            "id": "n_mwxp8st7_u",
+                                                            "parentId": "n_mwxp8rk5_t",
+                                                            "move": {
+                                                              "san": "Rac1",
+                                                              "uci": "a1c1",
+                                                              "from": "a1",
+                                                              "to": "c1",
+                                                              "promotion": null,
+                                                              "color": "w",
+                                                              "piece": "r",
+                                                              "captured": null,
+                                                              "flags": "n"
+                                                            },
+                                                            "ply": 15,
+                                                            "fen": "7k/3n2p1/p3prp1/1p6/8/5q2/PP1r1P1K/2R2R2 b - - 1 8",
+                                                            "comment": "",
+                                                            "evaluation": {
+                                                              "fen": "7k/3n2p1/p3prp1/1p6/8/5q2/PP1r1P1K/2R2R2 b - - 1 8",
+                                                              "source": "stockfish",
+                                                              "depth": 13,
+                                                              "bestUci": "f3h5",
+                                                              "cpWhite": -9930,
+                                                              "mate": -7,
+                                                              "lines": [
+                                                                {
+                                                                  "uci": "f3h5",
+                                                                  "pv": [
+                                                                    "f3h5",
+                                                                    "h2g2",
+                                                                    "h5g5",
+                                                                    "g2h1",
+                                                                    "f6f2",
+                                                                    "c1c8",
+                                                                    "h8h7",
+                                                                    "c8h8"
+                                                                  ],
+                                                                  "cpWhite": -9930,
+                                                                  "mateWhite": -7
+                                                                },
+                                                                {
+                                                                  "uci": "d2f2",
+                                                                  "pv": [
+                                                                    "d2f2",
+                                                                    "f1f2",
+                                                                    "f3f2",
+                                                                    "h2h1",
+                                                                    "f2h4",
+                                                                    "h1g1",
+                                                                    "h4g5",
+                                                                    "g1h1"
+                                                                  ],
+                                                                  "cpWhite": -9920,
+                                                                  "mateWhite": -8
+                                                                },
+                                                                {
+                                                                  "uci": "f3f4",
+                                                                  "pv": [
+                                                                    "f3f4",
+                                                                    "h2h3",
+                                                                    "d2f2",
+                                                                    "c1c8",
+                                                                    "h8h7",
+                                                                    "c8h8",
+                                                                    "h7h8",
+                                                                    "f1f2"
+                                                                  ],
+                                                                  "cpWhite": -9920,
+                                                                  "mateWhite": -8
+                                                                }
+                                                              ],
+                                                              "clsObj": {
+                                                                "cls": "best",
+                                                                "cpl": 0,
+                                                                "winDrop": 0,
+                                                                "evalBefore": -9910,
+                                                                "evalAfter": -9910,
+                                                                "winBefore": 0.39774856051092655,
+                                                                "winAfter": 0.39774856051092655,
+                                                                "bestUci": "a1c1",
+                                                                "bestSan": "Rac1",
+                                                                "isBest": true,
+                                                                "critical": false,
+                                                                "accuracy": 100
+                                                              }
+                                                            },
+                                                            "annotations": {
+                                                              "arrows": [],
+                                                              "highlights": []
+                                                            },
+                                                            "children": [
+                                                              {
+                                                                "id": "n_mwxp8tv0_v",
+                                                                "parentId": "n_mwxp8st7_u",
+                                                                "move": {
+                                                                  "san": "Qh5+",
+                                                                  "uci": "f3h5",
+                                                                  "from": "f3",
+                                                                  "to": "h5",
+                                                                  "promotion": null,
+                                                                  "color": "b",
+                                                                  "piece": "q",
+                                                                  "captured": null,
+                                                                  "flags": "n"
+                                                                },
+                                                                "ply": 16,
+                                                                "fen": "7k/3n2p1/p3prp1/1p5q/8/8/PP1r1P1K/2R2R2 w - - 2 9",
+                                                                "comment": "",
+                                                                "evaluation": {
+                                                                  "fen": "7k/3n2p1/p3prp1/1p5q/8/8/PP1r1P1K/2R2R2 w - - 2 9",
+                                                                  "source": "stockfish",
+                                                                  "depth": 13,
+                                                                  "bestUci": "h2g1",
+                                                                  "cpWhite": -9940,
+                                                                  "mate": -6,
+                                                                  "lines": [
+                                                                    {
+                                                                      "uci": "h2g1",
+                                                                      "pv": [
+                                                                        "h2g1",
+                                                                        "h5g5",
+                                                                        "g1h1",
+                                                                        "f6f2",
+                                                                        "c1c8",
+                                                                        "h8h7",
+                                                                        "c8h8",
+                                                                        "h7h8"
+                                                                      ],
+                                                                      "cpWhite": -9940,
+                                                                      "mateWhite": -6
+                                                                    },
+                                                                    {
+                                                                      "uci": "h2g2",
+                                                                      "pv": [
+                                                                        "h2g2",
+                                                                        "h5g5",
+                                                                        "g2h1",
+                                                                        "f6f2",
+                                                                        "c1c8",
+                                                                        "h8h7",
+                                                                        "c8h8",
+                                                                        "h7h8"
+                                                                      ],
+                                                                      "cpWhite": -9940,
+                                                                      "mateWhite": -6
+                                                                    },
+                                                                    {
+                                                                      "uci": "h2g3",
+                                                                      "pv": [
+                                                                        "h2g3",
+                                                                        "f6f3",
+                                                                        "g3g2",
+                                                                        "h5g4",
+                                                                        "g2h1",
+                                                                        "f3h3"
+                                                                      ],
+                                                                      "cpWhite": -9970,
+                                                                      "mateWhite": -3
+                                                                    }
+                                                                  ],
+                                                                  "clsObj": {
+                                                                    "cls": "best",
+                                                                    "cpl": 0,
+                                                                    "winDrop": 0,
+                                                                    "evalBefore": -9930,
+                                                                    "evalAfter": -9930,
+                                                                    "winBefore": 99.60225143948907,
+                                                                    "winAfter": 99.60225143948907,
+                                                                    "bestUci": "f3h5",
+                                                                    "bestSan": "Qh5+",
+                                                                    "isBest": true,
+                                                                    "critical": false,
+                                                                    "accuracy": 100
+                                                                  }
+                                                                },
+                                                                "annotations": {
+                                                                  "arrows": [],
+                                                                  "highlights": []
+                                                                },
+                                                                "children": [
+                                                                  {
+                                                                    "id": "n_mwxp8vas_w",
+                                                                    "parentId": "n_mwxp8tv0_v",
+                                                                    "move": {
+                                                                      "san": "Kg1",
+                                                                      "uci": "h2g1",
+                                                                      "from": "h2",
+                                                                      "to": "g1",
+                                                                      "promotion": null,
+                                                                      "color": "w",
+                                                                      "piece": "k",
+                                                                      "captured": null,
+                                                                      "flags": "n"
+                                                                    },
+                                                                    "ply": 17,
+                                                                    "fen": "7k/3n2p1/p3prp1/1p5q/8/8/PP1r1P2/2R2RK1 b - - 3 9",
+                                                                    "comment": "",
+                                                                    "evaluation": {
+                                                                      "fen": "7k/3n2p1/p3prp1/1p5q/8/8/PP1r1P2/2R2RK1 b - - 3 9",
+                                                                      "source": "stockfish",
+                                                                      "depth": 13,
+                                                                      "bestUci": "h5g5",
+                                                                      "cpWhite": -9940,
+                                                                      "mate": -6,
+                                                                      "lines": [
+                                                                        {
+                                                                          "uci": "h5g5",
+                                                                          "pv": [
+                                                                            "h5g5",
+                                                                            "g1h1",
+                                                                            "f6f2",
+                                                                            "c1c8",
+                                                                            "h8h7",
+                                                                            "c8h8",
+                                                                            "h7h8",
+                                                                            "f1f2"
+                                                                          ],
+                                                                          "cpWhite": -9940,
+                                                                          "mateWhite": -6
+                                                                        },
+                                                                        {
+                                                                          "uci": "h5g4",
+                                                                          "pv": [
+                                                                            "h5g4",
+                                                                            "g1h1",
+                                                                            "f6f2",
+                                                                            "c1c8",
+                                                                            "h8h7",
+                                                                            "c8h8",
+                                                                            "h7h8",
+                                                                            "f1f2"
+                                                                          ],
+                                                                          "cpWhite": -9940,
+                                                                          "mateWhite": -6
+                                                                        },
+                                                                        {
+                                                                          "uci": "d2b2",
+                                                                          "pv": [
+                                                                            "d2b2",
+                                                                            "c1c8",
+                                                                            "h8h7",
+                                                                            "c8d8",
+                                                                            "d7e5",
+                                                                            "d8d3",
+                                                                            "e5d3",
+                                                                            "a2a4"
+                                                                          ],
+                                                                          "cpWhite": -7457,
+                                                                          "mateWhite": null
+                                                                        }
+                                                                      ],
+                                                                      "clsObj": {
+                                                                        "cls": "best",
+                                                                        "cpl": 0,
+                                                                        "winDrop": 0,
+                                                                        "evalBefore": -9940,
+                                                                        "evalAfter": -9940,
+                                                                        "winBefore": 0.39774856051092655,
+                                                                        "winAfter": 0.39774856051092655,
+                                                                        "bestUci": "h2g1",
+                                                                        "bestSan": "Kg1",
+                                                                        "isBest": true,
+                                                                        "critical": false,
+                                                                        "accuracy": 100
+                                                                      }
+                                                                    },
+                                                                    "annotations": {
+                                                                      "arrows": [],
+                                                                      "highlights": []
+                                                                    },
+                                                                    "children": [
+                                                                      {
+                                                                        "id": "n_mwxp8xaz_x",
+                                                                        "parentId": "n_mwxp8vas_w",
+                                                                        "move": {
+                                                                          "san": "Qg5+",
+                                                                          "uci": "h5g5",
+                                                                          "from": "h5",
+                                                                          "to": "g5",
+                                                                          "promotion": null,
+                                                                          "color": "b",
+                                                                          "piece": "q",
+                                                                          "captured": null,
+                                                                          "flags": "n"
+                                                                        },
+                                                                        "ply": 18,
+                                                                        "fen": "7k/3n2p1/p3prp1/1p4q1/8/8/PP1r1P2/2R2RK1 w - - 4 10",
+                                                                        "comment": "",
+                                                                        "evaluation": {
+                                                                          "fen": "7k/3n2p1/p3prp1/1p4q1/8/8/PP1r1P2/2R2RK1 w - - 4 10",
+                                                                          "source": "stockfish",
+                                                                          "depth": 13,
+                                                                          "bestUci": "g1h1",
+                                                                          "cpWhite": -9950,
+                                                                          "mate": -5,
+                                                                          "lines": [
+                                                                            {
+                                                                              "uci": "g1h1",
+                                                                              "pv": [
+                                                                                "g1h1",
+                                                                                "f6f2",
+                                                                                "c1c8",
+                                                                                "h8h7",
+                                                                                "c8h8",
+                                                                                "h7h8",
+                                                                                "f1f2",
+                                                                                "d2f2"
+                                                                              ],
+                                                                              "cpWhite": -9950,
+                                                                              "mateWhite": -5
+                                                                            },
+                                                                            {
+                                                                              "uci": "g1h2",
+                                                                              "pv": [
+                                                                                "g1h2",
+                                                                                "f6f2",
+                                                                                "f1f2",
+                                                                                "g5h4",
+                                                                                "h2g1",
+                                                                                "h4f2",
+                                                                                "g1h1",
+                                                                                "f2h2"
+                                                                              ],
+                                                                              "cpWhite": -9960,
+                                                                              "mateWhite": -4
+                                                                            }
+                                                                          ],
+                                                                          "clsObj": {
+                                                                            "cls": "best",
+                                                                            "cpl": 0,
+                                                                            "winDrop": 0,
+                                                                            "evalBefore": -9940,
+                                                                            "evalAfter": -9940,
+                                                                            "winBefore": 99.60225143948907,
+                                                                            "winAfter": 99.60225143948907,
+                                                                            "bestUci": "h5g5",
+                                                                            "bestSan": "Qg5+",
+                                                                            "isBest": true,
+                                                                            "critical": false,
+                                                                            "accuracy": 100
+                                                                          }
+                                                                        },
+                                                                        "annotations": {
+                                                                          "arrows": [],
+                                                                          "highlights": []
+                                                                        },
+                                                                        "children": [
+                                                                          {
+                                                                            "id": "n_mwxp8zet_y",
+                                                                            "parentId": "n_mwxp8xaz_x",
+                                                                            "move": {
+                                                                              "san": "Kh1",
+                                                                              "uci": "g1h1",
+                                                                              "from": "g1",
+                                                                              "to": "h1",
+                                                                              "promotion": null,
+                                                                              "color": "w",
+                                                                              "piece": "k",
+                                                                              "captured": null,
+                                                                              "flags": "n"
+                                                                            },
+                                                                            "ply": 19,
+                                                                            "fen": "7k/3n2p1/p3prp1/1p4q1/8/8/PP1r1P2/2R2R1K b - - 5 10",
+                                                                            "comment": "",
+                                                                            "evaluation": {
+                                                                              "fen": "7k/3n2p1/p3prp1/1p4q1/8/8/PP1r1P2/2R2R1K b - - 5 10",
+                                                                              "source": "stockfish",
+                                                                              "depth": 13,
+                                                                              "bestUci": "f6f2",
+                                                                              "cpWhite": -9950,
+                                                                              "mate": -5,
+                                                                              "lines": [
+                                                                                {
+                                                                                  "uci": "f6f2",
+                                                                                  "pv": [
+                                                                                    "f6f2",
+                                                                                    "c1c8",
+                                                                                    "h8h7",
+                                                                                    "c8h8",
+                                                                                    "h7h8",
+                                                                                    "f1f2",
+                                                                                    "d2f2",
+                                                                                    "a2a3"
+                                                                                  ],
+                                                                                  "cpWhite": -9950,
+                                                                                  "mateWhite": -5
+                                                                                },
+                                                                                {
+                                                                                  "uci": "d2f2",
+                                                                                  "pv": [
+                                                                                    "d2f2",
+                                                                                    "c1c8",
+                                                                                    "h8h7",
+                                                                                    "f1f2",
+                                                                                    "f6f2",
+                                                                                    "c8h8",
+                                                                                    "h7h8",
+                                                                                    "a2a3"
+                                                                                  ],
+                                                                                  "cpWhite": -9950,
+                                                                                  "mateWhite": -5
+                                                                                },
+                                                                                {
+                                                                                  "uci": "g5h4",
+                                                                                  "pv": [
+                                                                                    "g5h4",
+                                                                                    "h1g1",
+                                                                                    "f6f2",
+                                                                                    "c1c8",
+                                                                                    "h8h7",
+                                                                                    "c8h8",
+                                                                                    "h7h8",
+                                                                                    "f1f2"
+                                                                                  ],
+                                                                                  "cpWhite": -9940,
+                                                                                  "mateWhite": -6
+                                                                                }
+                                                                              ],
+                                                                              "clsObj": {
+                                                                                "cls": "best",
+                                                                                "cpl": 0,
+                                                                                "winDrop": 0,
+                                                                                "evalBefore": -9950,
+                                                                                "evalAfter": -9950,
+                                                                                "winBefore": 0.39774856051092655,
+                                                                                "winAfter": 0.39774856051092655,
+                                                                                "bestUci": "g1h1",
+                                                                                "bestSan": "Kh1",
+                                                                                "isBest": true,
+                                                                                "critical": false,
+                                                                                "accuracy": 100
+                                                                              }
+                                                                            },
+                                                                            "annotations": {
+                                                                              "arrows": [],
+                                                                              "highlights": []
+                                                                            },
+                                                                            "children": [
+                                                                              {
+                                                                                "id": "n_mwxp90se_z",
+                                                                                "parentId": "n_mwxp8zet_y",
+                                                                                "move": {
+                                                                                  "san": "Rfxf2",
+                                                                                  "uci": "f6f2",
+                                                                                  "from": "f6",
+                                                                                  "to": "f2",
+                                                                                  "promotion": null,
+                                                                                  "color": "b",
+                                                                                  "piece": "r",
+                                                                                  "captured": "p",
+                                                                                  "flags": "c"
+                                                                                },
+                                                                                "ply": 20,
+                                                                                "fen": "7k/3n2p1/p3p1p1/1p4q1/8/8/PP1r1r2/2R2R1K w - - 0 11",
+                                                                                "comment": "",
+                                                                                "evaluation": {
+                                                                                  "fen": "7k/3n2p1/p3p1p1/1p4q1/8/8/PP1r1r2/2R2R1K w - - 0 11",
+                                                                                  "source": "stockfish",
+                                                                                  "depth": 13,
+                                                                                  "bestUci": "c1c8",
+                                                                                  "cpWhite": -9960,
+                                                                                  "mate": -4,
+                                                                                  "lines": [
+                                                                                    {
+                                                                                      "uci": "c1c8",
+                                                                                      "pv": [
+                                                                                        "c1c8",
+                                                                                        "h8h7",
+                                                                                        "c8h8",
+                                                                                        "h7h8",
+                                                                                        "f1f2",
+                                                                                        "d2f2",
+                                                                                        "a2a3",
+                                                                                        "g5c1"
+                                                                                      ],
+                                                                                      "cpWhite": -9960,
+                                                                                      "mateWhite": -4
+                                                                                    },
+                                                                                    {
+                                                                                      "uci": "f1f2",
+                                                                                      "pv": [
+                                                                                        "f1f2",
+                                                                                        "g5h4",
+                                                                                        "h1g1",
+                                                                                        "h4f2",
+                                                                                        "g1h1",
+                                                                                        "f2h2"
+                                                                                      ],
+                                                                                      "cpWhite": -9970,
+                                                                                      "mateWhite": -3
+                                                                                    },
+                                                                                    {
+                                                                                      "uci": "a2a3",
+                                                                                      "pv": [
+                                                                                        "a2a3",
+                                                                                        "f2h2"
+                                                                                      ],
+                                                                                      "cpWhite": -9990,
+                                                                                      "mateWhite": -1
+                                                                                    }
+                                                                                  ],
+                                                                                  "clsObj": {
+                                                                                    "cls": "best",
+                                                                                    "cpl": 0,
+                                                                                    "winDrop": 0,
+                                                                                    "evalBefore": -9950,
+                                                                                    "evalAfter": -9950,
+                                                                                    "winBefore": 99.60225143948907,
+                                                                                    "winAfter": 99.60225143948907,
+                                                                                    "bestUci": "f6f2",
+                                                                                    "bestSan": "Rfxf2",
+                                                                                    "isBest": true,
+                                                                                    "critical": false,
+                                                                                    "accuracy": 100
+                                                                                  }
+                                                                                },
+                                                                                "annotations": {
+                                                                                  "arrows": [],
+                                                                                  "highlights": []
+                                                                                },
+                                                                                "children": [
+                                                                                  {
+                                                                                    "id": "n_mwxp92ks_10",
+                                                                                    "parentId": "n_mwxp90se_z",
+                                                                                    "move": {
+                                                                                      "san": "Rc8+",
+                                                                                      "uci": "c1c8",
+                                                                                      "from": "c1",
+                                                                                      "to": "c8",
+                                                                                      "promotion": null,
+                                                                                      "color": "w",
+                                                                                      "piece": "r",
+                                                                                      "captured": null,
+                                                                                      "flags": "n"
+                                                                                    },
+                                                                                    "ply": 21,
+                                                                                    "fen": "2R4k/3n2p1/p3p1p1/1p4q1/8/8/PP1r1r2/5R1K b - - 1 11",
+                                                                                    "comment": "",
+                                                                                    "evaluation": {
+                                                                                      "fen": "2R4k/3n2p1/p3p1p1/1p4q1/8/8/PP1r1r2/5R1K b - - 1 11",
+                                                                                      "source": "stockfish",
+                                                                                      "depth": 13,
+                                                                                      "bestUci": "h8h7",
+                                                                                      "cpWhite": -9960,
+                                                                                      "mate": -4,
+                                                                                      "lines": [
+                                                                                        {
+                                                                                          "uci": "h8h7",
+                                                                                          "pv": [
+                                                                                            "h8h7",
+                                                                                            "c8h8",
+                                                                                            "h7h8",
+                                                                                            "f1f2",
+                                                                                            "d2f2",
+                                                                                            "a2a3",
+                                                                                            "g5c1"
+                                                                                          ],
+                                                                                          "cpWhite": -9960,
+                                                                                          "mateWhite": -4
+                                                                                        },
+                                                                                        {
+                                                                                          "uci": "d7f8",
+                                                                                          "pv": [
+                                                                                            "d7f8",
+                                                                                            "c8f8",
+                                                                                            "f2f8",
+                                                                                            "f1f8",
+                                                                                            "h8h7",
+                                                                                            "f8f2",
+                                                                                            "d2f2",
+                                                                                            "a2a3"
+                                                                                          ],
+                                                                                          "cpWhite": -9950,
+                                                                                          "mateWhite": -5
+                                                                                        },
+                                                                                        {
+                                                                                          "uci": "f2f8",
+                                                                                          "pv": [
+                                                                                            "f2f8",
+                                                                                            "f1f8",
+                                                                                            "d7f8",
+                                                                                            "c8f8",
+                                                                                            "h8h7",
+                                                                                            "f8f2",
+                                                                                            "d2f2",
+                                                                                            "a2a3"
+                                                                                          ],
+                                                                                          "cpWhite": -9950,
+                                                                                          "mateWhite": -5
+                                                                                        }
+                                                                                      ],
+                                                                                      "clsObj": {
+                                                                                        "cls": "best",
+                                                                                        "cpl": 0,
+                                                                                        "winDrop": 0,
+                                                                                        "evalBefore": -9960,
+                                                                                        "evalAfter": -9960,
+                                                                                        "winBefore": 0.39774856051092655,
+                                                                                        "winAfter": 0.39774856051092655,
+                                                                                        "bestUci": "c1c8",
+                                                                                        "bestSan": "Rc8+",
+                                                                                        "isBest": true,
+                                                                                        "critical": false,
+                                                                                        "accuracy": 100
+                                                                                      }
+                                                                                    },
+                                                                                    "annotations": {
+                                                                                      "arrows": [],
+                                                                                      "highlights": []
+                                                                                    },
+                                                                                    "children": [
+                                                                                      {
+                                                                                        "id": "n_mwxp93n2_11",
+                                                                                        "parentId": "n_mwxp92ks_10",
+                                                                                        "move": {
+                                                                                          "san": "Kh7",
+                                                                                          "uci": "h8h7",
+                                                                                          "from": "h8",
+                                                                                          "to": "h7",
+                                                                                          "promotion": null,
+                                                                                          "color": "b",
+                                                                                          "piece": "k",
+                                                                                          "captured": null,
+                                                                                          "flags": "n"
+                                                                                        },
+                                                                                        "ply": 22,
+                                                                                        "fen": "2R5/3n2pk/p3p1p1/1p4q1/8/8/PP1r1r2/5R1K w - - 2 12",
+                                                                                        "comment": "",
+                                                                                        "evaluation": {
+                                                                                          "fen": "2R5/3n2pk/p3p1p1/1p4q1/8/8/PP1r1r2/5R1K w - - 2 12",
+                                                                                          "source": "stockfish",
+                                                                                          "depth": 13,
+                                                                                          "bestUci": "f1f2",
+                                                                                          "cpWhite": -9970,
+                                                                                          "mate": -3,
+                                                                                          "lines": [
+                                                                                            {
+                                                                                              "uci": "f1f2",
+                                                                                              "pv": [
+                                                                                                "f1f2",
+                                                                                                "g5h4",
+                                                                                                "h1g1",
+                                                                                                "h4f2",
+                                                                                                "g1h1",
+                                                                                                "f2h2"
+                                                                                              ],
+                                                                                              "cpWhite": -9970,
+                                                                                              "mateWhite": -3
+                                                                                            },
+                                                                                            {
+                                                                                              "uci": "c8h8",
+                                                                                              "pv": [
+                                                                                                "c8h8",
+                                                                                                "h7h8",
+                                                                                                "f1f2",
+                                                                                                "d2f2",
+                                                                                                "a2a3",
+                                                                                                "g5c1"
+                                                                                              ],
+                                                                                              "cpWhite": -9970,
+                                                                                              "mateWhite": -3
+                                                                                            },
+                                                                                            {
+                                                                                              "uci": "a2a3",
+                                                                                              "pv": [
+                                                                                                "a2a3",
+                                                                                                "f2f1"
+                                                                                              ],
+                                                                                              "cpWhite": -9990,
+                                                                                              "mateWhite": -1
+                                                                                            }
+                                                                                          ],
+                                                                                          "clsObj": {
+                                                                                            "cls": "best",
+                                                                                            "cpl": 0,
+                                                                                            "winDrop": 0,
+                                                                                            "evalBefore": -9960,
+                                                                                            "evalAfter": -9960,
+                                                                                            "winBefore": 99.60225143948907,
+                                                                                            "winAfter": 99.60225143948907,
+                                                                                            "bestUci": "h8h7",
+                                                                                            "bestSan": "Kh7",
+                                                                                            "isBest": true,
+                                                                                            "critical": false,
+                                                                                            "accuracy": 100
+                                                                                          }
+                                                                                        },
+                                                                                        "annotations": {
+                                                                                          "arrows": [],
+                                                                                          "highlights": []
+                                                                                        },
+                                                                                        "children": [
+                                                                                          {
+                                                                                            "id": "n_mwxp96vm_12",
+                                                                                            "parentId": "n_mwxp93n2_11",
+                                                                                            "move": {
+                                                                                              "san": "Rxf2",
+                                                                                              "uci": "f1f2",
+                                                                                              "from": "f1",
+                                                                                              "to": "f2",
+                                                                                              "promotion": null,
+                                                                                              "color": "w",
+                                                                                              "piece": "r",
+                                                                                              "captured": "r",
+                                                                                              "flags": "c"
+                                                                                            },
+                                                                                            "ply": 23,
+                                                                                            "fen": "2R5/3n2pk/p3p1p1/1p4q1/8/8/PP1r1R2/7K b - - 0 12",
+                                                                                            "comment": "",
+                                                                                            "evaluation": {
+                                                                                              "fen": "2R5/3n2pk/p3p1p1/1p4q1/8/8/PP1r1R2/7K b - - 0 12",
+                                                                                              "source": "stockfish",
+                                                                                              "depth": 13,
+                                                                                              "bestUci": "g5h4",
+                                                                                              "cpWhite": -9970,
+                                                                                              "mate": -3,
+                                                                                              "lines": [
+                                                                                                {
+                                                                                                  "uci": "g5h4",
+                                                                                                  "pv": [
+                                                                                                    "g5h4",
+                                                                                                    "h1g1",
+                                                                                                    "h4f2",
+                                                                                                    "g1h1",
+                                                                                                    "f2h2"
+                                                                                                  ],
+                                                                                                  "cpWhite": -9970,
+                                                                                                  "mateWhite": -3
+                                                                                                },
+                                                                                                {
+                                                                                                  "uci": "d2f2",
+                                                                                                  "pv": [
+                                                                                                    "d2f2",
+                                                                                                    "c8h8",
+                                                                                                    "h7h8",
+                                                                                                    "a2a3",
+                                                                                                    "g5c1"
+                                                                                                  ],
+                                                                                                  "cpWhite": -9970,
+                                                                                                  "mateWhite": -3
+                                                                                                },
+                                                                                                {
+                                                                                                  "uci": "g5h5",
+                                                                                                  "pv": [
+                                                                                                    "g5h5",
+                                                                                                    "h1g2",
+                                                                                                    "h5g4",
+                                                                                                    "g2h1",
+                                                                                                    "g4h4",
+                                                                                                    "h1g1",
+                                                                                                    "h4f2",
+                                                                                                    "g1h1"
+                                                                                                  ],
+                                                                                                  "cpWhite": -9950,
+                                                                                                  "mateWhite": -5
+                                                                                                }
+                                                                                              ],
+                                                                                              "clsObj": {
+                                                                                                "cls": "best",
+                                                                                                "cpl": 0,
+                                                                                                "winDrop": 0,
+                                                                                                "evalBefore": -9970,
+                                                                                                "evalAfter": -9970,
+                                                                                                "winBefore": 0.39774856051092655,
+                                                                                                "winAfter": 0.39774856051092655,
+                                                                                                "bestUci": "f1f2",
+                                                                                                "bestSan": "Rxf2",
+                                                                                                "isBest": true,
+                                                                                                "critical": false,
+                                                                                                "accuracy": 100
+                                                                                              }
+                                                                                            },
+                                                                                            "annotations": {
+                                                                                              "arrows": [],
+                                                                                              "highlights": []
+                                                                                            },
+                                                                                            "children": [
+                                                                                              {
+                                                                                                "id": "n_mwxp983f_13",
+                                                                                                "parentId": "n_mwxp96vm_12",
+                                                                                                "move": {
+                                                                                                  "san": "Qh4+",
+                                                                                                  "uci": "g5h4",
+                                                                                                  "from": "g5",
+                                                                                                  "to": "h4",
+                                                                                                  "promotion": null,
+                                                                                                  "color": "b",
+                                                                                                  "piece": "q",
+                                                                                                  "captured": null,
+                                                                                                  "flags": "n"
+                                                                                                },
+                                                                                                "ply": 24,
+                                                                                                "fen": "2R5/3n2pk/p3p1p1/1p6/7q/8/PP1r1R2/7K w - - 1 13",
+                                                                                                "comment": "",
+                                                                                                "evaluation": {
+                                                                                                  "fen": "2R5/3n2pk/p3p1p1/1p6/7q/8/PP1r1R2/7K w - - 1 13",
+                                                                                                  "source": "stockfish",
+                                                                                                  "depth": 13,
+                                                                                                  "bestUci": "h1g1",
+                                                                                                  "cpWhite": -9980,
+                                                                                                  "mate": -2,
+                                                                                                  "lines": [
+                                                                                                    {
+                                                                                                      "uci": "h1g1",
+                                                                                                      "pv": [
+                                                                                                        "h1g1",
+                                                                                                        "h4f2",
+                                                                                                        "g1h1",
+                                                                                                        "f2h2"
+                                                                                                      ],
+                                                                                                      "cpWhite": -9980,
+                                                                                                      "mateWhite": -2
+                                                                                                    },
+                                                                                                    {
+                                                                                                      "uci": "h1g2",
+                                                                                                      "pv": [
+                                                                                                        "h1g2",
+                                                                                                        "d2f2",
+                                                                                                        "g2g1",
+                                                                                                        "h4h2"
+                                                                                                      ],
+                                                                                                      "cpWhite": -9980,
+                                                                                                      "mateWhite": -2
+                                                                                                    },
+                                                                                                    {
+                                                                                                      "uci": "f2h2",
+                                                                                                      "pv": [
+                                                                                                        "f2h2",
+                                                                                                        "h4h2"
+                                                                                                      ],
+                                                                                                      "cpWhite": -9990,
+                                                                                                      "mateWhite": -1
+                                                                                                    }
+                                                                                                  ],
+                                                                                                  "clsObj": {
+                                                                                                    "cls": "best",
+                                                                                                    "cpl": 0,
+                                                                                                    "winDrop": 0,
+                                                                                                    "evalBefore": -9970,
+                                                                                                    "evalAfter": -9970,
+                                                                                                    "winBefore": 99.60225143948907,
+                                                                                                    "winAfter": 99.60225143948907,
+                                                                                                    "bestUci": "g5h4",
+                                                                                                    "bestSan": "Qh4+",
+                                                                                                    "isBest": true,
+                                                                                                    "critical": false,
+                                                                                                    "accuracy": 100
+                                                                                                  }
+                                                                                                },
+                                                                                                "annotations": {
+                                                                                                  "arrows": [],
+                                                                                                  "highlights": []
+                                                                                                },
+                                                                                                "children": [
+                                                                                                  {
+                                                                                                    "id": "n_mwxp99c4_14",
+                                                                                                    "parentId": "n_mwxp983f_13",
+                                                                                                    "move": {
+                                                                                                      "san": "Kg1",
+                                                                                                      "uci": "h1g1",
+                                                                                                      "from": "h1",
+                                                                                                      "to": "g1",
+                                                                                                      "promotion": null,
+                                                                                                      "color": "w",
+                                                                                                      "piece": "k",
+                                                                                                      "captured": null,
+                                                                                                      "flags": "n"
+                                                                                                    },
+                                                                                                    "ply": 25,
+                                                                                                    "fen": "2R5/3n2pk/p3p1p1/1p6/7q/8/PP1r1R2/6K1 b - - 2 13",
+                                                                                                    "comment": "",
+                                                                                                    "evaluation": {
+                                                                                                      "fen": "2R5/3n2pk/p3p1p1/1p6/7q/8/PP1r1R2/6K1 b - - 2 13",
+                                                                                                      "source": "stockfish",
+                                                                                                      "depth": 13,
+                                                                                                      "bestUci": "h4f2",
+                                                                                                      "cpWhite": -9980,
+                                                                                                      "mate": -2,
+                                                                                                      "lines": [
+                                                                                                        {
+                                                                                                          "uci": "h4f2",
+                                                                                                          "pv": [
+                                                                                                            "h4f2",
+                                                                                                            "g1h1",
+                                                                                                            "f2h2"
+                                                                                                          ],
+                                                                                                          "cpWhite": -9980,
+                                                                                                          "mateWhite": -2
+                                                                                                        },
+                                                                                                        {
+                                                                                                          "uci": "h4g3",
+                                                                                                          "pv": [
+                                                                                                            "h4g3",
+                                                                                                            "g1h1",
+                                                                                                            "d2d1",
+                                                                                                            "f2f1",
+                                                                                                            "d1f1"
+                                                                                                          ],
+                                                                                                          "cpWhite": -9970,
+                                                                                                          "mateWhite": -3
+                                                                                                        },
+                                                                                                        {
+                                                                                                          "uci": "d2f2",
+                                                                                                          "pv": [
+                                                                                                            "d2f2",
+                                                                                                            "c8h8",
+                                                                                                            "h7h8",
+                                                                                                            "a2a3",
+                                                                                                            "h4h2"
+                                                                                                          ],
+                                                                                                          "cpWhite": -9970,
+                                                                                                          "mateWhite": -3
+                                                                                                        }
+                                                                                                      ],
+                                                                                                      "clsObj": {
+                                                                                                        "cls": "best",
+                                                                                                        "cpl": 0,
+                                                                                                        "winDrop": 0,
+                                                                                                        "evalBefore": -9980,
+                                                                                                        "evalAfter": -9980,
+                                                                                                        "winBefore": 0.39774856051092655,
+                                                                                                        "winAfter": 0.39774856051092655,
+                                                                                                        "bestUci": "h1g1",
+                                                                                                        "bestSan": "Kg1",
+                                                                                                        "isBest": true,
+                                                                                                        "critical": false,
+                                                                                                        "accuracy": 100
+                                                                                                      }
+                                                                                                    },
+                                                                                                    "annotations": {
+                                                                                                      "arrows": [],
+                                                                                                      "highlights": []
+                                                                                                    },
+                                                                                                    "children": [
+                                                                                                      {
+                                                                                                        "id": "n_mwxp9ac7_15",
+                                                                                                        "parentId": "n_mwxp99c4_14",
+                                                                                                        "move": {
+                                                                                                          "san": "Qxf2+",
+                                                                                                          "uci": "h4f2",
+                                                                                                          "from": "h4",
+                                                                                                          "to": "f2",
+                                                                                                          "promotion": null,
+                                                                                                          "color": "b",
+                                                                                                          "piece": "q",
+                                                                                                          "captured": "r",
+                                                                                                          "flags": "c"
+                                                                                                        },
+                                                                                                        "ply": 26,
+                                                                                                        "fen": "2R5/3n2pk/p3p1p1/1p6/8/8/PP1r1q2/6K1 w - - 0 14",
+                                                                                                        "comment": "",
+                                                                                                        "evaluation": {
+                                                                                                          "fen": "2R5/3n2pk/p3p1p1/1p6/8/8/PP1r1q2/6K1 w - - 0 14",
+                                                                                                          "source": "stockfish",
+                                                                                                          "depth": 13,
+                                                                                                          "bestUci": "g1h1",
+                                                                                                          "cpWhite": -9990,
+                                                                                                          "mate": -1,
+                                                                                                          "lines": [
+                                                                                                            {
+                                                                                                              "uci": "g1h1",
+                                                                                                              "pv": [
+                                                                                                                "g1h1",
+                                                                                                                "f2h2"
+                                                                                                              ],
+                                                                                                              "cpWhite": -9990,
+                                                                                                              "mateWhite": -1
+                                                                                                            }
+                                                                                                          ],
+                                                                                                          "clsObj": {
+                                                                                                            "cls": "best",
+                                                                                                            "cpl": 0,
+                                                                                                            "winDrop": 0,
+                                                                                                            "evalBefore": -9980,
+                                                                                                            "evalAfter": -9980,
+                                                                                                            "winBefore": 99.60225143948907,
+                                                                                                            "winAfter": 99.60225143948907,
+                                                                                                            "bestUci": "h4f2",
+                                                                                                            "bestSan": "Qxf2+",
+                                                                                                            "isBest": true,
+                                                                                                            "critical": false,
+                                                                                                            "accuracy": 100
+                                                                                                          }
+                                                                                                        },
+                                                                                                        "annotations": {
+                                                                                                          "arrows": [],
+                                                                                                          "highlights": []
+                                                                                                        },
+                                                                                                        "children": [
+                                                                                                          {
+                                                                                                            "id": "n_mwxp9brs_16",
+                                                                                                            "parentId": "n_mwxp9ac7_15",
+                                                                                                            "move": {
+                                                                                                              "san": "Kh1",
+                                                                                                              "uci": "g1h1",
+                                                                                                              "from": "g1",
+                                                                                                              "to": "h1",
+                                                                                                              "promotion": null,
+                                                                                                              "color": "w",
+                                                                                                              "piece": "k",
+                                                                                                              "captured": null,
+                                                                                                              "flags": "n"
+                                                                                                            },
+                                                                                                            "ply": 27,
+                                                                                                            "fen": "2R5/3n2pk/p3p1p1/1p6/8/8/PP1r1q2/7K b - - 1 14",
+                                                                                                            "comment": "",
+                                                                                                            "evaluation": {
+                                                                                                              "fen": "2R5/3n2pk/p3p1p1/1p6/8/8/PP1r1q2/7K b - - 1 14",
+                                                                                                              "source": "stockfish",
+                                                                                                              "depth": 13,
+                                                                                                              "bestUci": "f2h2",
+                                                                                                              "cpWhite": -9990,
+                                                                                                              "mate": -1,
+                                                                                                              "lines": [
+                                                                                                                {
+                                                                                                                  "uci": "f2h2",
+                                                                                                                  "pv": [
+                                                                                                                    "f2h2"
+                                                                                                                  ],
+                                                                                                                  "cpWhite": -9990,
+                                                                                                                  "mateWhite": -1
+                                                                                                                },
+                                                                                                                {
+                                                                                                                  "uci": "f2g2",
+                                                                                                                  "pv": [
+                                                                                                                    "f2g2"
+                                                                                                                  ],
+                                                                                                                  "cpWhite": -9990,
+                                                                                                                  "mateWhite": -1
+                                                                                                                },
+                                                                                                                {
+                                                                                                                  "uci": "f2f1",
+                                                                                                                  "pv": [
+                                                                                                                    "f2f1"
+                                                                                                                  ],
+                                                                                                                  "cpWhite": -9990,
+                                                                                                                  "mateWhite": -1
+                                                                                                                }
+                                                                                                              ],
+                                                                                                              "clsObj": {
+                                                                                                                "cls": "best",
+                                                                                                                "cpl": 0,
+                                                                                                                "winDrop": 0,
+                                                                                                                "evalBefore": -9990,
+                                                                                                                "evalAfter": -9990,
+                                                                                                                "winBefore": 0.39774856051092655,
+                                                                                                                "winAfter": 0.39774856051092655,
+                                                                                                                "bestUci": "g1h1",
+                                                                                                                "bestSan": "Kh1",
+                                                                                                                "isBest": true,
+                                                                                                                "critical": false,
+                                                                                                                "accuracy": 100
+                                                                                                              }
+                                                                                                            },
+                                                                                                            "annotations": {
+                                                                                                              "arrows": [],
+                                                                                                              "highlights": []
+                                                                                                            },
+                                                                                                            "children": [
+                                                                                                              {
+                                                                                                                "id": "n_mwxp9ctl_17",
+                                                                                                                "parentId": "n_mwxp9brs_16",
+                                                                                                                "move": {
+                                                                                                                  "san": "Qh2#",
+                                                                                                                  "uci": "f2h2",
+                                                                                                                  "from": "f2",
+                                                                                                                  "to": "h2",
+                                                                                                                  "promotion": null,
+                                                                                                                  "color": "b",
+                                                                                                                  "piece": "q",
+                                                                                                                  "captured": null,
+                                                                                                                  "flags": "n"
+                                                                                                                },
+                                                                                                                "ply": 28,
+                                                                                                                "fen": "2R5/3n2pk/p3p1p1/1p6/8/8/PP1r3q/7K w - - 2 15",
+                                                                                                                "comment": "",
+                                                                                                                "evaluation": {
+                                                                                                                  "fen": "2R5/3n2pk/p3p1p1/1p6/8/8/PP1r3q/7K w - - 2 15",
+                                                                                                                  "source": "rules",
+                                                                                                                  "depth": 0,
+                                                                                                                  "bestUci": null,
+                                                                                                                  "cpWhite": -10000,
+                                                                                                                  "mate": 0,
+                                                                                                                  "lines": [],
+                                                                                                                  "clsObj": {
+                                                                                                                    "cls": "best",
+                                                                                                                    "cpl": 0,
+                                                                                                                    "winDrop": 0,
+                                                                                                                    "evalBefore": -9990,
+                                                                                                                    "evalAfter": -9990,
+                                                                                                                    "winBefore": 99.60225143948907,
+                                                                                                                    "winAfter": 99.60225143948907,
+                                                                                                                    "bestUci": "f2h2",
+                                                                                                                    "bestSan": "Qh2#",
+                                                                                                                    "isBest": true,
+                                                                                                                    "critical": false,
+                                                                                                                    "accuracy": 100
+                                                                                                                  }
+                                                                                                                },
+                                                                                                                "annotations": {
+                                                                                                                  "arrows": [],
+                                                                                                                  "highlights": []
+                                                                                                                },
+                                                                                                                "children": []
+                                                                                                              },
+                                                                                                              {
+                                                                                                                "id": "n_mwxp9i65_18",
+                                                                                                                "parentId": "n_mwxp9brs_16",
+                                                                                                                "move": {
+                                                                                                                  "san": "Rd1#",
+                                                                                                                  "uci": "d2d1",
+                                                                                                                  "from": "d2",
+                                                                                                                  "to": "d1",
+                                                                                                                  "promotion": null,
+                                                                                                                  "color": "b",
+                                                                                                                  "piece": "r",
+                                                                                                                  "captured": null,
+                                                                                                                  "flags": "n"
+                                                                                                                },
+                                                                                                                "ply": 28,
+                                                                                                                "fen": "2R5/3n2pk/p3p1p1/1p6/8/8/PP3q2/3r3K w - - 2 15",
+                                                                                                                "comment": "",
+                                                                                                                "evaluation": {
+                                                                                                                  "fen": "2R5/3n2pk/p3p1p1/1p6/8/8/PP3q2/3r3K w - - 2 15",
+                                                                                                                  "source": "rules",
+                                                                                                                  "depth": 0,
+                                                                                                                  "bestUci": null,
+                                                                                                                  "cpWhite": -10000,
+                                                                                                                  "mate": 0,
+                                                                                                                  "lines": [],
+                                                                                                                  "clsObj": {
+                                                                                                                    "cls": "inaccuracy",
+                                                                                                                    "cpl": 0,
+                                                                                                                    "winDrop": 0,
+                                                                                                                    "evalBefore": -9990,
+                                                                                                                    "evalAfter": -10000,
+                                                                                                                    "winBefore": 99.60225143948907,
+                                                                                                                    "winAfter": 99.60225143948907,
+                                                                                                                    "bestUci": "f2h2",
+                                                                                                                    "bestSan": "Qh2#",
+                                                                                                                    "isBest": false,
+                                                                                                                    "critical": true,
+                                                                                                                    "accuracy": 100
+                                                                                                                  }
+                                                                                                                },
+                                                                                                                "annotations": {
+                                                                                                                  "arrows": [],
+                                                                                                                  "highlights": []
+                                                                                                                },
+                                                                                                                "children": []
+                                                                                                              }
+                                                                                                            ]
+                                                                                                          }
+                                                                                                        ]
+                                                                                                      }
+                                                                                                    ]
+                                                                                                  }
+                                                                                                ]
+                                                                                              }
+                                                                                            ]
+                                                                                          }
+                                                                                        ]
+                                                                                      }
+                                                                                    ]
+                                                                                  }
+                                                                                ]
+                                                                              }
+                                                                            ]
+                                                                          }
+                                                                        ]
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n_mwxpb5m0_19",
+        "parentId": "root",
+        "move": {
+          "san": "Qg4+",
+          "uci": "f3g4",
+          "from": "f3",
+          "to": "g4",
+          "promotion": null,
+          "color": "b",
+          "piece": "q",
+          "captured": null,
+          "flags": "n"
+        },
+        "ply": 2,
+        "fen": "2r2rk1/3n1ppp/p2bp3/1pP5/6q1/2NB4/PPQ2P2/R1B2RK1 w - - 1 2",
+        "comment": "",
+        "evaluation": {
+          "fen": "2r2rk1/3n1ppp/p2bp3/1pP5/6q1/2NB4/PPQ2P2/R1B2RK1 w - - 1 2",
+          "source": "stockfish",
+          "depth": 13,
+          "bestUci": "g1h1",
+          "cpWhite": -9980,
+          "mate": -2,
+          "lines": [
+            {
+              "uci": "g1h1",
+              "pv": [
+                "g1h1",
+                "g4h3",
+                "h1g1",
+                "h3h2"
+              ],
+              "cpWhite": -9980,
+              "mateWhite": -2
+            }
+          ],
+          "clsObj": {
+            "cls": "best",
+            "cpl": 0,
+            "winDrop": 0,
+            "evalBefore": -9970,
+            "evalAfter": -9970,
+            "winBefore": 99.60225143948907,
+            "winAfter": 99.60225143948907,
+            "bestUci": "f3g4",
+            "bestSan": "Qg4+",
+            "isBest": true,
+            "critical": false,
+            "accuracy": 100
+          }
+        },
+        "annotations": {
+          "arrows": [],
+          "highlights": []
+        },
+        "children": [
+          {
+            "id": "n_mwxpb87p_1a",
+            "parentId": "n_mwxpb5m0_19",
+            "move": {
+              "san": "Kh1",
+              "uci": "g1h1",
+              "from": "g1",
+              "to": "h1",
+              "promotion": null,
+              "color": "w",
+              "piece": "k",
+              "captured": null,
+              "flags": "n"
+            },
+            "ply": 3,
+            "fen": "2r2rk1/3n1ppp/p2bp3/1pP5/6q1/2NB4/PPQ2P2/R1B2R1K b - - 2 2",
+            "comment": "",
+            "evaluation": {
+              "fen": "2r2rk1/3n1ppp/p2bp3/1pP5/6q1/2NB4/PPQ2P2/R1B2R1K b - - 2 2",
+              "source": "stockfish",
+              "depth": 13,
+              "bestUci": "g4h3",
+              "cpWhite": -9980,
+              "mate": -2,
+              "lines": [
+                {
+                  "uci": "g4h3",
+                  "pv": [
+                    "g4h3",
+                    "h1g1",
+                    "h3h2"
+                  ],
+                  "cpWhite": -9980,
+                  "mateWhite": -2
+                },
+                {
+                  "uci": "g4f3",
+                  "pv": [
+                    "g4f3",
+                    "h1g1",
+                    "f3g4",
+                    "g1h1",
+                    "g4h3",
+                    "h1g1",
+                    "h3h2"
+                  ],
+                  "cpWhite": -9960,
+                  "mateWhite": -4
+                },
+                {
+                  "uci": "g4h4",
+                  "pv": [
+                    "g4h4",
+                    "h1g2",
+                    "h4g4",
+                    "g2h1",
+                    "g4h3",
+                    "h1g1",
+                    "h3h2"
+                  ],
+                  "cpWhite": -9960,
+                  "mateWhite": -4
+                }
+              ],
+              "clsObj": {
+                "cls": "best",
+                "cpl": 0,
+                "winDrop": 0,
+                "evalBefore": -9980,
+                "evalAfter": -9980,
+                "winBefore": 0.39774856051092655,
+                "winAfter": 0.39774856051092655,
+                "bestUci": "g1h1",
+                "bestSan": "Kh1",
+                "isBest": true,
+                "critical": false,
+                "accuracy": 100
+              }
+            },
+            "annotations": {
+              "arrows": [],
+              "highlights": []
+            },
+            "children": [
+              {
+                "id": "n_mwxpb9a1_1b",
+                "parentId": "n_mwxpb87p_1a",
+                "move": {
+                  "san": "Qh3+",
+                  "uci": "g4h3",
+                  "from": "g4",
+                  "to": "h3",
+                  "promotion": null,
+                  "color": "b",
+                  "piece": "q",
+                  "captured": null,
+                  "flags": "n"
+                },
+                "ply": 4,
+                "fen": "2r2rk1/3n1ppp/p2bp3/1pP5/8/2NB3q/PPQ2P2/R1B2R1K w - - 3 3",
+                "comment": "",
+                "evaluation": {
+                  "fen": "2r2rk1/3n1ppp/p2bp3/1pP5/8/2NB3q/PPQ2P2/R1B2R1K w - - 3 3",
+                  "source": "stockfish",
+                  "depth": 13,
+                  "bestUci": "h1g1",
+                  "cpWhite": -9990,
+                  "mate": -1,
+                  "lines": [
+                    {
+                      "uci": "h1g1",
+                      "pv": [
+                        "h1g1",
+                        "h3h2"
+                      ],
+                      "cpWhite": -9990,
+                      "mateWhite": -1
+                    }
+                  ],
+                  "clsObj": {
+                    "cls": "best",
+                    "cpl": 0,
+                    "winDrop": 0,
+                    "evalBefore": -9980,
+                    "evalAfter": -9980,
+                    "winBefore": 99.60225143948907,
+                    "winAfter": 99.60225143948907,
+                    "bestUci": "g4h3",
+                    "bestSan": "Qh3+",
+                    "isBest": true,
+                    "critical": false,
+                    "accuracy": 100
+                  }
+                },
+                "annotations": {
+                  "arrows": [],
+                  "highlights": []
+                },
+                "children": [
+                  {
+                    "id": "n_mwxpbaxz_1c",
+                    "parentId": "n_mwxpb9a1_1b",
+                    "move": {
+                      "san": "Kg1",
+                      "uci": "h1g1",
+                      "from": "h1",
+                      "to": "g1",
+                      "promotion": null,
+                      "color": "w",
+                      "piece": "k",
+                      "captured": null,
+                      "flags": "n"
+                    },
+                    "ply": 5,
+                    "fen": "2r2rk1/3n1ppp/p2bp3/1pP5/8/2NB3q/PPQ2P2/R1B2RK1 b - - 4 3",
+                    "comment": "",
+                    "evaluation": {
+                      "fen": "2r2rk1/3n1ppp/p2bp3/1pP5/8/2NB3q/PPQ2P2/R1B2RK1 b - - 4 3",
+                      "source": "stockfish",
+                      "depth": 13,
+                      "bestUci": "h3h2",
+                      "cpWhite": -9990,
+                      "mate": -1,
+                      "lines": [
+                        {
+                          "uci": "h3h2",
+                          "pv": [
+                            "h3h2"
+                          ],
+                          "cpWhite": -9990,
+                          "mateWhite": -1
+                        },
+                        {
+                          "uci": "h3g4",
+                          "pv": [
+                            "h3g4",
+                            "g1h1",
+                            "g4h3",
+                            "h1g1",
+                            "h3h2"
+                          ],
+                          "cpWhite": -9970,
+                          "mateWhite": -3
+                        },
+                        {
+                          "uci": "d6h2",
+                          "pv": [
+                            "d6h2",
+                            "g1h1",
+                            "h2c7",
+                            "h1g1",
+                            "h3h2"
+                          ],
+                          "cpWhite": -9970,
+                          "mateWhite": -3
+                        }
+                      ],
+                      "clsObj": {
+                        "cls": "best",
+                        "cpl": 0,
+                        "winDrop": 0,
+                        "evalBefore": -9990,
+                        "evalAfter": -9990,
+                        "winBefore": 0.39774856051092655,
+                        "winAfter": 0.39774856051092655,
+                        "bestUci": "h1g1",
+                        "bestSan": "Kg1",
+                        "isBest": true,
+                        "critical": false,
+                        "accuracy": 100
+                      }
+                    },
+                    "annotations": {
+                      "arrows": [],
+                      "highlights": []
+                    },
+                    "children": [
+                      {
+                        "id": "n_mwxpbccd_1d",
+                        "parentId": "n_mwxpbaxz_1c",
+                        "move": {
+                          "san": "Qh2#",
+                          "uci": "h3h2",
+                          "from": "h3",
+                          "to": "h2",
+                          "promotion": null,
+                          "color": "b",
+                          "piece": "q",
+                          "captured": null,
+                          "flags": "n"
+                        },
+                        "ply": 6,
+                        "fen": "2r2rk1/3n1ppp/p2bp3/1pP5/8/2NB4/PPQ2P1q/R1B2RK1 w - - 5 4",
+                        "comment": "",
+                        "evaluation": {
+                          "fen": "2r2rk1/3n1ppp/p2bp3/1pP5/8/2NB4/PPQ2P1q/R1B2RK1 w - - 5 4",
+                          "source": "rules",
+                          "depth": 0,
+                          "bestUci": null,
+                          "cpWhite": -10000,
+                          "mate": 0,
+                          "lines": [],
+                          "clsObj": {
+                            "cls": "best",
+                            "cpl": 0,
+                            "winDrop": 0,
+                            "evalBefore": -9990,
+                            "evalAfter": -9990,
+                            "winBefore": 99.60225143948907,
+                            "winAfter": 99.60225143948907,
+                            "bestUci": "h3h2",
+                            "bestSan": "Qh2#",
+                            "isBest": true,
+                            "critical": false,
+                            "accuracy": 100
+                          }
+                        },
+                        "annotations": {
+                          "arrows": [],
+                          "highlights": []
+                        },
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

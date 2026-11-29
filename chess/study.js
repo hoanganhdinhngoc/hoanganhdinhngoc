@@ -1033,6 +1033,31 @@
     return out;
   }
 
+  function syncStudySquareHighlights(hlMap) {
+    Object.keys(boardSquares).forEach(sq => {
+      const d = boardSquares[sq];
+      if (!d) return;
+      const h = hlMap ? hlMap.get(sq) : null;
+      if (h) {
+        if (!d._annotHl) {
+          const el = document.createElement('span');
+          el.className = 'sq-annot-hl';
+          if (d.firstChild) d.insertBefore(el, d.firstChild);
+          else d.appendChild(el);
+          d._annotHl = el;
+        }
+        const colName = ANNOT_COLORS[h.color] ? h.color : 'yellow';
+        d._annotHl.style.background = ANNOT_COLORS[colName];
+        d._annotHl.style.opacity = h.preview ? '0.28' : '0.42';
+        d._annotHl.style.display = 'block';
+        d.dataset.annotColor = colName;
+      } else if (d._annotHl) {
+        d._annotHl.style.display = 'none';
+        if (d.dataset) delete d.dataset.annotColor;
+      }
+    });
+  }
+
   function renderAnnotLayer(previewItem) {
     const hlGroup = els.annotHighlights;
     const arrGroup = els.annotArrows;
@@ -1041,6 +1066,7 @@
       if (lastStudyAnnotSig !== '') {
         hlGroup.innerHTML = '';
         arrGroup.innerHTML = '';
+        syncStudySquareHighlights(null);
         lastStudyAnnotSig = '';
       }
       return;
@@ -1078,18 +1104,7 @@
 
     hlGroup.innerHTML = '';
     arrGroup.innerHTML = '';
-
-    hlMap.forEach(h => {
-      const c = sqCenter(h.sq);
-      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-      rect.setAttribute('x', c.col * 100);
-      rect.setAttribute('y', c.row * 100);
-      rect.setAttribute('width', '100');
-      rect.setAttribute('height', '100');
-      rect.setAttribute('fill', ANNOT_COLORS[h.color] || ANNOT_COLORS.yellow);
-      rect.setAttribute('fill-opacity', h.preview ? '0.28' : '0.42');
-      hlGroup.appendChild(rect);
-    });
+    syncStudySquareHighlights(hlMap);
 
     arrMap.forEach(a => {
       const p1 = sqCenter(a.from);
@@ -1200,7 +1215,9 @@
         const cName = ev.clsObj.cls;
         els.nodeBadge.className = 'study-node-badge cls-' + cName;
         els.nodeBadge.style.background = CLS_COLORS[cName] || '#6E7350';
-        els.nodeBadge.textContent = (I18N.CLASS_SYMBOL[cName] || '') + ' ' + I18N.classLabel(cName);
+        const sym = I18N.CLASS_SYMBOL[cName] || '';
+        const lbl = I18N.classLabel(cName);
+        els.nodeBadge.textContent = (cName === 'book' || cName === 'good' || !sym) ? lbl : (sym + ' ' + lbl);
         els.nodeBadge.classList.remove('hidden');
       } else {
         els.nodeBadge.classList.add('hidden');
@@ -1496,9 +1513,15 @@
   function squareFromPoint(x, y) {
     if (!els.board) return null;
     const r = els.board.getBoundingClientRect();
-    if (x < r.left || x >= r.right || y < r.top || y >= r.bottom) return null;
-    const col = Math.floor((x - r.left) / r.width * 8);
-    const row = Math.floor((y - r.top) / r.height * 8);
+    const bl = els.board.clientLeft || 0;
+    const bt = els.board.clientTop || 0;
+    const bw = els.board.clientWidth || r.width;
+    const bh = els.board.clientHeight || r.height;
+    const bx = r.left + bl;
+    const by = r.top + bt;
+    if (!bw || !bh || x < bx || x >= bx + bw || y < by || y >= by + bh) return null;
+    const col = Math.min(7, Math.max(0, Math.floor((x - bx) / bw * 8)));
+    const row = Math.min(7, Math.max(0, Math.floor((y - by) / bh * 8)));
     const file = ST.orientation === 'w' ? col : 7 - col;
     const rank = ST.orientation === 'w' ? 7 - row : row;
     return FILES[file] + (rank + 1);
