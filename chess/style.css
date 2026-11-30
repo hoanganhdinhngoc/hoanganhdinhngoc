@@ -464,8 +464,8 @@ button, input, select {
 .player-bar {
   display: flex;
   align-items: center;
-  gap: 5px;
-  padding: 6px 10px;
+  gap: 4px;
+  padding: 5px 8px 5px 6px;
   margin: 4px 0;
   background: var(--nier-panel);
   box-shadow: 2px 2px 1px #4f4b42;
@@ -480,7 +480,7 @@ button, input, select {
   background: var(--nier-text-light);
   color: var(--nier-dark);
   border-color: var(--nier-dark);
-  border-left: 6px solid var(--nier-dark);
+  border-left: 5px solid var(--nier-dark);
 }
 
 .player-bar.side-w .pname,
@@ -501,7 +501,7 @@ button, input, select {
   background: var(--nier-dark);
   color: var(--nier-text-light);
   border-color: var(--nier-dark);
-  border-left: 6px solid var(--nier-text-light);
+  border-left: 5px solid var(--nier-text-light);
 }
 
 .player-bar.side-b .pname,
@@ -518,8 +518,9 @@ button, input, select {
 }
 
 .player-bar .pcolor {
-  width: 20px;
-  height: 20px;
+  width: 19px;
+  height: 19px;
+  margin-right: -2px;
   border: none;
   background: transparent;
   display: inline-flex;
@@ -540,13 +541,14 @@ button, input, select {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: min(42%, 18ch);
-  margin-left: -1px;
+  max-width: min(40%, 160px);
+  margin-left: 0;
 }
 
 .player-bar .pelo {
-  font-size: 11.5px;
+  font-size: 11px;
   margin-left: -2px;
+  letter-spacing: -0.2px;
   opacity: 0.85;
   flex-shrink: 0;
   white-space: nowrap;
@@ -557,7 +559,7 @@ button, input, select {
   min-width: 0;
   display: flex;
   align-items: center;
-  font-size: 14.5px;
+  font-size: 14px;
   letter-spacing: -1px;
   overflow: hidden;
   white-space: nowrap;
@@ -572,7 +574,7 @@ button, input, select {
 }
 
 .cap-group + .cap-group {
-  margin-left: 1px;
+  margin-left: -1px;
 }
 
 .cap-piece {
@@ -582,7 +584,7 @@ button, input, select {
 }
 
 .cap-piece + .cap-piece {
-  margin-left: -5px;
+  margin-left: -5.5px;
 }
 
 .player-bar.side-w .cap-piece {
@@ -594,20 +596,20 @@ button, input, select {
 }
 
 .player-bar .pcaptured .adv {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
-  margin-left: 4px;
+  margin-left: 2px;
   letter-spacing: 0;
   flex-shrink: 0;
 }
 
 .player-bar .pclock {
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
-  padding: 2px 7px;
+  padding: 2px 6px;
   border: 1.5px solid currentColor;
-  min-width: 62px;
+  min-width: 58px;
   flex-shrink: 0;
   text-align: center;
   user-select: none;
@@ -2566,45 +2568,54 @@ body[data-mode="online"] #toggle-live {
   /* Compact Player Bars on Mobile */
   .player-bar {
     min-height: 31px;
-    padding: 3px 6px;
+    padding: 3px 4px 3px 2px;
     margin: 2px 0;
-    gap: 4px;
+    gap: 3px;
+    border-left-width: 4px !important;
   }
 
   .player-bar .pcolor {
-    width: 17px;
-    height: 17px;
+    width: 16px;
+    height: 16px;
+    margin-right: -2px;
   }
 
   .player-bar .pname {
     font-size: 11.5px;
-    max-width: min(38%, 18ch);
-    margin-left: -1px;
+    max-width: min(36%, 124px);
+    margin-left: 0;
   }
 
   .player-bar .pelo {
-    font-size: 10.5px;
+    font-size: 10px;
     margin-left: -2px;
+    letter-spacing: -0.3px;
   }
 
   .player-bar .pcaptured {
-    font-size: 12.5px;
+    font-size: 12px;
     letter-spacing: -1.5px;
+    margin-left: 1px;
+  }
+
+  .cap-group + .cap-group {
+    margin-left: -1.5px;
   }
 
   .cap-piece + .cap-piece {
-    margin-left: -4.5px;
+    margin-left: -5.5px;
   }
 
   .player-bar .pcaptured .adv {
     font-size: 9.5px;
-    margin-left: 3px;
+    margin-left: 1px;
+    letter-spacing: -0.3px;
   }
 
   .player-bar .pclock {
-    font-size: 11.5px;
-    padding: 1px 5px;
-    min-width: 48px;
+    font-size: 11px;
+    padding: 1px 4px;
+    min-width: 42px;
   }
 
   /* 4 Action Buttons: balanced 4-column row, easy to tap */
