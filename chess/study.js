@@ -2788,6 +2788,7 @@
       if (!inited) return;
       syncToolbarSettingsUI();
     },
+    openMatchInStudy,
     _test: {
       ST,
       EMPTY_BOARD_FEN,

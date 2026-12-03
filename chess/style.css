@@ -2098,6 +2098,36 @@ body[data-mode="review"] .annot-toggle-btn {
   display: none !important;
 }
 
+body:not([data-mode="review"]) #btn-review-study {
+  display: none !important;
+}
+
+body[data-mode="review"] .side-box-body .board-controls {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  width: 100%;
+  margin-top: 2px;
+  margin-bottom: -4px;
+}
+
+body[data-mode="review"] .file-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+
+body[data-mode="review"] .side-box-body .board-controls .tool-btn,
+body[data-mode="review"] .file-actions .tool-btn {
+  width: 100%;
+  padding: 6px 6px;
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* Online PvP Mode Rules */
 body[data-mode="online"] #btn-takeback,
 body[data-mode="online"] #toggle-live {
@@ -2652,6 +2682,10 @@ body[data-mode="online"] #toggle-live {
     grid-template-columns: repeat(2, 1fr);
     gap: 5px;
     width: 100%;
+  }
+
+  body[data-mode="review"] #btn-review-study {
+    grid-column: 1 / -1;
   }
 
   body[data-mode="review"] .file-actions .tool-btn {

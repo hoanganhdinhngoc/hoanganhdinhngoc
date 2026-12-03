@@ -351,7 +351,7 @@
     syncAnalysisVisibility();
   }
 
-  function showStudyScreen() {
+  function showStudyScreen(matchRec) {
     if (S.online.active) disconnectOnlineSession();
     closeMobileDrawer();
     clearPauseCover();
@@ -368,7 +368,21 @@
     els.screenMenu.classList.add('hidden');
     els.screenGame.classList.add('hidden');
     if (els.screenStudy) els.screenStudy.classList.remove('hidden');
-    if (window.Study) Study.open();
+    if (window.Study) {
+      Study.open();
+      if (matchRec && typeof Study.openMatchInStudy === 'function') {
+        Study.openMatchInStudy(matchRec);
+      }
+    }
+  }
+
+  function openCurrentMatchInStudy() {
+    if (!S.history.length) {
+      toast(T('review.needGame'));
+      return;
+    }
+    const rec = buildMatchRecord();
+    showStudyScreen(rec);
   }
 
   function syncBoardControlsPlacement() {
@@ -376,7 +390,7 @@
     const colCenter = els.colCenter;
     const sideBody = els.sideBoxBody;
     if (ctrl && colCenter && sideBody) {
-      if (S.review.active && window.innerWidth <= 1080) {
+      if (S.review.active) {
         const fileAct = sideBody.querySelector('.file-actions');
         if (ctrl.parentNode !== sideBody) sideBody.insertBefore(ctrl, fileAct || null);
       } else if (ctrl.parentNode !== colCenter) {
@@ -3530,6 +3544,7 @@
     $('btn-analyze').onclick = () => startReview();
     $('btn-save').onclick = saveCurrent;
     $('btn-export').onclick = exportCurrent;
+    if ($('btn-review-study')) $('btn-review-study').onclick = openCurrentMatchInStudy;
     $('btn-import').onclick = () => $('file-import').click();
     $('file-import').onchange = (e) => { const f = e.target.files[0]; if (f) importFile(f); e.target.value = ''; };
 
@@ -3683,7 +3698,7 @@
   window.App = {
     state: S,
     init,
-    showMenuScreen, showGameScreen, showStudyScreen,
+    showMenuScreen, showGameScreen, showStudyScreen, openCurrentMatchInStudy,
     newGame, loadPuzzle, startReview, applyLanguage, render, syncSettingsUI,
     syncBoardControlsPlacement,
     setLiveEval, setAnnotMode, setAnnotColor, canInteract, askMatchName, autoSaveCurrentMatch, renderArchive,
