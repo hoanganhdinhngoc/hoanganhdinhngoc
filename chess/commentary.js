@@ -375,7 +375,7 @@
         else add('m.openFile', { file: FILES[f] }, 46);
       }
     });
-    if (mv.piece === 'b' || mv.piece === 'q') {
+    if (forkerSafe && (mv.piece === 'b' || mv.piece === 'q')) {
       const diagId = (f, r) => (f === r ? 1 : (f + r === 7 ? 2 : 0));
       const id = diagId(tf, tr);
       if (id > 0 && diagId(ff, fr) !== id) {
@@ -401,16 +401,16 @@
     if (ply <= 40) {
       const CS = [[3, 3], [4, 3], [3, 4], [4, 4]];
       const inCentre = CS.some(([a, b]) => a === tf && b === tr);
-      if (inCentre && (mv.piece === 'p' || mv.piece === 'n' || mv.piece === 'b')) add('m.centerOcc', { piece: P, sq: mv.to }, 52);
+      if (forkerSafe && inCentre && (mv.piece === 'p' || mv.piece === 'n' || mv.piece === 'b')) add('m.centerOcc', { piece: P, sq: mv.to }, 52);
       else {
         const gained = CS.filter(([a, b]) => attackersOf(g1, a, b, color).length > attackersOf(g0, a, b, color).length).map(([a, b]) => sqName(a, b));
         if (gained.length) add('m.center', { squares: gained.join(', ') }, 46);
       }
     }
-    if (ply <= 24 && (mv.piece === 'n' || mv.piece === 'b') && rel(color, fr) === 0) add('m.develop', { piece: P, sq: mv.to }, 44);
+    if (forkerSafe && ply <= 24 && (mv.piece === 'n' || mv.piece === 'b') && rel(color, fr) === 0) add('m.develop', { piece: P, sq: mv.to }, 44);
 
     /* knight outpost */
-    if (mv.piece === 'n' && rel(color, tr) >= 4 && attackersOf(g1, tf, tr, color).some(x => x.t === 'p')) {
+    if (forkerSafe && mv.piece === 'n' && rel(color, tr) >= 4 && attackersOf(g1, tf, tr, color).some(x => x.t === 'p')) {
       let chased = false;
       [-1, 1].forEach(d => {
         const a = tf + d;
@@ -427,15 +427,15 @@
     if (wasCheck && !mv.captured) add('m.escape', {}, 50);
     if (mv.piece === 'k' && !castle && !wasCheck && minorMajorMaterial(g1) <= 14) add('m.kingActive', { sq: mv.to }, 46);
 
-    /* soft fallbacks (only used when nothing stronger exists) */
+    /* soft fallbacks (only used when nothing stronger exists and moved piece is safe) */
     const ek = kingSq(g1, opp);
-    if (ek && mv.piece !== 'k' && mv.piece !== 'p') {
+    if (forkerSafe && ek && mv.piece !== 'k' && mv.piece !== 'p') {
       const near = (list) => list.filter(([a, b]) => Math.max(Math.abs(a - ek[0]), Math.abs(b - ek[1])) <= 1).length;
       const nowN = near(attNow);
       if (nowN > near(attacksFrom(g0, ff, fr)) && nowN > 0) add('m.aimKing', { piece: P, sq: mv.to }, 36);
     }
     const mobGain = attNow.length - attacksFrom(g0, ff, fr).length;
-    if (mv.piece !== 'k' && mv.piece !== 'p' && mobGain >= 2) add('m.activity', { piece: P, sq: mv.to, n: mobGain }, 30);
+    if (forkerSafe && mv.piece !== 'k' && mv.piece !== 'p' && mobGain >= 2) add('m.activity', { piece: P, sq: mv.to, n: mobGain }, 30);
 
     out.sort((a, b) => b.w - a.w);
     return out;
@@ -455,49 +455,137 @@
 
   /* ------------------------------------------------------------------
      Stockfish PV → what actually happens to the material
+     Tracks piece origins on `fen` and cancels equal-value trades so
+     neither traded pieces nor future PV squares are misreported.
      ------------------------------------------------------------------ */
   function outcome(fen, pv, color) {
     const ch = mk(fen);
     if (!ch || !pv || !pv.length) return null;
     const opp = other(color);
+    const g0 = toGrid(ch);
     const base = material(ch, color);
+
+    const idGrid = [];
+    for (let f = 0; f < 8; f++) {
+      idGrid.push([]);
+      for (let r = 0; r < 8; r++) {
+        const p = g0[f][r];
+        idGrid[f][r] = p ? { origSq: sqName(f, r), origType: p.t, color: p.c, promoted: false } : null;
+      }
+    }
+
     const steps = [];
-    for (let i = 0; i < pv.length && i < 6; i++) {
+    for (let i = 0; i < pv.length && i < 8; i++) {
       const m = ch.move(parseUci(pv[i]));
       if (!m) break;
-      steps.push({ m, bal: material(ch, color) });
+      const [ff, fr] = parseSq(m.from);
+      const [tf, tr] = parseSq(m.to);
+      let capItem = null;
+      if (m.captured) {
+        const isEp = m.flags && m.flags.indexOf('e') >= 0;
+        const capId = isEp ? idGrid[tf][fr] : idGrid[tf][tr];
+        if (isEp) idGrid[tf][fr] = null;
+        capItem = {
+          by: m.color,
+          type: m.captured,
+          origSq: (capId && capId.origType === m.captured && capId.color !== m.color && !capId.promoted) ? capId.origSq : null,
+          moveSq: m.to,
+          ply: i
+        };
+      }
+      const mover = idGrid[ff][fr];
+      idGrid[ff][fr] = null;
+      if (mover && m.promotion) mover.promoted = true;
+      idGrid[tf][tr] = mover || null;
+      if (m.flags && m.flags.indexOf('k') >= 0) {
+        idGrid[5][fr] = idGrid[7][fr]; idGrid[7][fr] = null;
+      } else if (m.flags && m.flags.indexOf('q') >= 0) {
+        idGrid[3][fr] = idGrid[0][fr]; idGrid[0][fr] = null;
+      }
+      const gCur = toGrid(ch);
+      const hangAfter = m.captured ? see(gCur, tf, tr, ch.turn()) : 0;
+      steps.push({ m, bal: material(ch, color), cap: capItem, hangAfter });
     }
     if (!steps.length) return null;
-    let idx = steps.length % 2 === 0 ? steps.length - 1 : (steps.length > 1 ? steps.length - 2 : 0);
+
+    let idx = steps.length - 1;
+    while (idx > 0 && steps[idx].m.captured && steps[idx].hangAfter > 0) idx--;
+
     let delta = steps[idx].bal - base;
-    if (steps.length === 1) {
+    if (idx === 0 && steps[0].m.captured && steps[0].hangAfter > 0) {
       const m0 = steps[0].m;
-      if (m0.captured && m0.color === opp) {
-        const gAfter = toGrid(mk(fen));
-        const [tf, tr] = parseSq(m0.to);
-        delta = -Math.max(0, see(gAfter, tf, tr, opp));
-        if (delta === 0) delta = 0;
-      } else delta = 0;
+      const [tf, tr] = parseSq(m0.to);
+      const gAfter = toGrid(mk(fen));
+      const gain = Math.max(0, see(gAfter, tf, tr, m0.color));
+      delta = m0.color === opp ? -gain : gain;
     }
-    let lost = null;
-    let won = null;
+
+    const lostCaps = [];
+    const wonCaps = [];
     for (let i = 0; i <= idx; i++) {
-      const m = steps[i].m;
-      if (!m.captured) continue;
-      if (m.color === opp && (!lost || VAL[m.captured] > VAL[lost.type])) lost = { type: m.captured, sq: m.to };
-      if (m.color === color && (!won || VAL[m.captured] > VAL[won.type])) won = { type: m.captured, sq: m.to };
+      const cItem = steps[i].cap;
+      if (!cItem) continue;
+      if (cItem.by === opp) lostCaps.push(Object.assign({}, cItem));
+      else if (cItem.by === color) wonCaps.push(Object.assign({}, cItem));
     }
-    return { delta, lost, won, firstSan: steps[0].m.san };
+
+    const usedLost = new Set();
+    const usedWon = new Set();
+    const pairs = [];
+    for (let li = 0; li < lostCaps.length; li++) {
+      for (let wi = 0; wi < wonCaps.length; wi++) {
+        if (VAL[lostCaps[li].type] === VAL[wonCaps[wi].type]) {
+          pairs.push({
+            li, wi,
+            diffType: lostCaps[li].type === wonCaps[wi].type ? 0 : 1,
+            dist: Math.abs(lostCaps[li].ply - wonCaps[wi].ply)
+          });
+        }
+      }
+    }
+    pairs.sort((a, b) => (a.diffType - b.diffType) || (a.dist - b.dist));
+    for (const pr of pairs) {
+      if (usedLost.has(pr.li) || usedWon.has(pr.wi)) continue;
+      usedLost.add(pr.li);
+      usedWon.add(pr.wi);
+    }
+
+    const verifyOrigin = (item, ownerColor) => {
+      if (!item) return null;
+      let validSq = null;
+      if (item.origSq) {
+        const [f, r] = parseSq(item.origSq);
+        const origPiece = g0[f] && g0[f][r];
+        if (origPiece && origPiece.c === ownerColor && origPiece.t === item.type) validSq = item.origSq;
+      }
+      return { type: item.type, sq: validSq, moveSq: item.moveSq, ply: item.ply };
+    };
+
+    const netLost = lostCaps.filter((_, i) => !usedLost.has(i))
+      .sort((a, b) => (VAL[b.type] - VAL[a.type]) || (a.ply - b.ply))
+      .map(item => verifyOrigin(item, color));
+    const netWon = wonCaps.filter((_, i) => !usedWon.has(i))
+      .sort((a, b) => (VAL[b.type] - VAL[a.type]) || (a.ply - b.ply))
+      .map(item => verifyOrigin(item, opp));
+
+    return {
+      delta,
+      lost: netLost[0] || null,
+      won: netWon[0] || null,
+      netLost,
+      netWon,
+      firstSan: steps[0].m.san
+    };
   }
 
   function pvAfterPlayed(ctx) {
     const E = window.Engine;
     const b = ctx.before, a = ctx.after;
+    if (a && a.lines && a.lines[0] && a.lines[0].pv && a.lines[0].pv.length) return a.lines[0].pv;
     if (b && b.lines && E) {
       const ml = b.lines.find(l => E.sameMove(l.uci, ctx.uci));
       if (ml && ml.pv && ml.pv.length > 1) return ml.pv.slice(1);
     }
-    if (a && a.lines && a.lines[0] && a.lines[0].pv && a.lines[0].pv.length) return a.lines[0].pv;
     return a && a.bestUci ? [a.bestUci] : [];
   }
 
@@ -536,14 +624,39 @@
       }
     }
 
+    const replyLabel = replySan || (pv[0] ? E.describeMove(fenAfter, pv[0]) : '');
+    const replyFacts = (fenAfter && replyUci) ? facts(fenAfter, replyUci, { ply: (ctx.ply || 30) + 1, evalMover: 0 }) : [];
     const oc = fenAfter ? outcome(fenAfter, pv, ctx.color) : null;
-    if (oc && oc.delta <= -1 && oc.lost) {
-      return { key: 'r.tacticalLoss', params: { reply: replySan || oc.firstSan, piece: pn(oc.lost.type), square: oc.lost.sq } };
+    if (oc && oc.delta <= -1) {
+      const rSan = replyLabel || oc.firstSan;
+      if (oc.lost && VAL[oc.lost.type] >= 3) {
+        if (oc.won && VAL[oc.won.type] >= 3 && VAL[oc.lost.type] - Math.abs(oc.delta) >= 2 && oc.lost.sq) {
+          return { key: 'r.exchangeLoss', params: { reply: rSan, lost: pn(oc.lost.type), square: oc.lost.sq, won: pn(oc.won.type) } };
+        }
+        if (oc.lost.ply === 0 && oc.lost.sq) {
+          if (mv && oc.lost.sq === mv.to) {
+            return { key: 'r.movedIntoAttack', params: { piece: pn(oc.lost.type), square: oc.lost.sq, reply: rSan } };
+          }
+          return { key: 'r.hangs', params: { piece: pn(oc.lost.type), square: oc.lost.sq, reply: rSan } };
+        }
+        if (oc.lost.sq) {
+          return { key: 'r.tacticalLoss', params: { reply: rSan, piece: pn(oc.lost.type), square: oc.lost.sq } };
+        }
+        return { key: 'r.tacticalLossNoSq', params: { reply: rSan } };
+      }
+      const strongPh = phrases(replyFacts, 2, STRONG);
+      if (strongPh.length) return { key: 'r.allowsMotif', params: { reply: rSan, motif: joinList(strongPh) } };
+      if (oc.lost && oc.lost.type === 'p' && oc.lost.ply === 0 && oc.lost.sq) {
+        return { key: 'r.hangsPawn', params: { square: oc.lost.sq, reply: rSan } };
+      }
+      if (oc.lost && oc.lost.sq) {
+        return { key: 'r.tacticalLoss', params: { reply: rSan, piece: pn(oc.lost.type), square: oc.lost.sq } };
+      }
+      return { key: 'r.tacticalLossNoSq', params: { reply: rSan } };
     }
 
     if (fenAfter && replyUci) {
-      const fl = facts(fenAfter, replyUci, { ply: (ctx.ply || 30) + 1, evalMover: 0 });
-      const ph = phrases(fl, 2, STRONG);
+      const ph = phrases(replyFacts, 2, STRONG);
       if (ph.length) return { key: 'r.allowsMotif', params: { reply: replySan, motif: joinList(ph) } };
     }
 
@@ -566,12 +679,14 @@
 
     const fl = facts(ctx.fenBefore, b.bestUci, { ply: ctx.ply, evalMover: sign * b.cpWhite });
     const ph = phrases(fl, 2);
-    const hasCapture = fl.some(f => f.k.indexOf('m.cap') === 0);
+    const alreadyWonCapture = fl.some(f => f.k === 'm.capFree' || f.k === 'm.capWin');
     const pv = b.lines && b.lines[0] && b.lines[0].pv;
-    if (!hasCapture && pv && pv.length > 1) {
+    if (!alreadyWonCapture && pv && pv.length > 1) {
       const oc = outcome(ctx.fenBefore, pv, ctx.color);
       // outcome() simulates from fenBefore with PV that starts with our move: delta/won are relative to fenBefore
-      if (oc && oc.delta >= 1 && oc.won && ph.length < 3) ph.push(T('m.thenWin', { piece: pn(oc.won.type), sq: oc.won.sq }));
+      if (oc && oc.delta >= 1 && oc.won && oc.won.sq && VAL[oc.won.type] >= 3 && ph.length < 3) {
+        ph.push(T('m.thenWin', { piece: pn(oc.won.type), sq: oc.won.sq }));
+      }
     }
     if (ph.length) return T('b.best', { move: san, why: joinList(ph) });
     return T('b.bestPlain', { move: san });

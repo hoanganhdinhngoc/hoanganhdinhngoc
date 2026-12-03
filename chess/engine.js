@@ -767,22 +767,40 @@
       }
     }
 
-    // Multi-ply PV tactical loss check (evaluate on even ply when possible to avoid horizon recapture bias)
+    // Multi-ply PV tactical loss check (cancel equal-value trades & verify piece on fenAfter)
     const pvArr = after && after.lines && after.lines[0] && after.lines[0].pv;
-    const pvSim = pvArr ? simulatePv(info.fenAfter, pvArr, 4) : { steps: [], formatted: '' };
+    const pvSim = pvArr ? simulatePv(info.fenAfter, pvArr, 6) : { steps: [], formatted: '' };
     if (pvSim.steps.length >= 2) {
       const checkLen = pvSim.steps.length % 2 === 1 && pvSim.steps.length > 2 ? pvSim.steps.length - 1 : pvSim.steps.length;
       const endFen = pvSim.steps[checkLen - 1].fenAfter;
       if (netMaterialDelta(info.fenAfter, endFen, opp) >= 1) {
-        const oppCaps = pvSim.steps.slice(0, checkLen).filter(s => s.m.color === opp && s.m.captured);
-        if (oppCaps.length) {
-          oppCaps.sort((a, b) => (VAL[b.m.captured] || 0) - (VAL[a.m.captured] || 0));
-          const lostStep = oppCaps[0];
-          return {
-            key: 'r.tacticalLoss',
-            params: { reply: replySan || pvSim.sanList[0] || '', piece: I18N.t('piece.pl.' + lostStep.m.captured), square: lostStep.m.to },
-            hang: null
-          };
+        const lostCaps = [];
+        const wonCaps = [];
+        pvSim.steps.slice(0, checkLen).forEach((s, si) => {
+          if (!s.m.captured) return;
+          if (s.m.color === opp) lostCaps.push({ t: s.m.captured, sq: s.m.to, ply: si });
+          else if (s.m.color === color) wonCaps.push({ t: s.m.captured, sq: s.m.to, ply: si });
+        });
+        const usedW = new Set();
+        const netLost = [];
+        lostCaps.forEach(l => {
+          const wi = wonCaps.findIndex((w, i) => !usedW.has(i) && VAL[w.t] === VAL[l.t]);
+          if (wi >= 0) usedW.add(wi);
+          else netLost.push(l);
+        });
+        if (netLost.length) {
+          netLost.sort((a, b) => (VAL[b.t] || 0) - (VAL[a.t] || 0));
+          const lostStep = netLost[0];
+          const chAfter = newChess(info.fenAfter);
+          const onSq = chAfter && chAfter.get(lostStep.sq);
+          if (onSq && onSq.color === color && onSq.type === lostStep.t) {
+            return {
+              key: 'r.tacticalLoss',
+              params: { reply: replySan || pvSim.sanList[0] || '', piece: I18N.t('piece.pl.' + lostStep.t), square: lostStep.sq },
+              hang: null
+            };
+          }
+          return { key: 'r.tacticalLossNoSq', params: { reply: replySan || pvSim.sanList[0] || '' }, hang: null };
         }
       }
     }
