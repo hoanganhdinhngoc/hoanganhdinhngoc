@@ -7,3 +7,7 @@
 /api/manga/*
   X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate
   X-Content-Type-Options: nosniff
+
+/api/quota*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow, noarchive
