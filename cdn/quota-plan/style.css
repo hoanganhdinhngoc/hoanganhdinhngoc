@@ -679,6 +679,15 @@ button, input, select, textarea {
   position: relative;
   width: 100%;
   height: 255px;
+  overflow: hidden;
+}
+
+.chart-canvas-wrap canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .chart-canvas-wrap.chart-sm {
@@ -1102,8 +1111,9 @@ button, input, select, textarea {
   }
 
   .kpi-kicker {
-    font-size: 9px;
-    letter-spacing: 0.3px;
+    font-size: 8.5px;
+    letter-spacing: 0.1px;
+    gap: 4px;
   }
 
   .kpi-main-row {
@@ -1116,12 +1126,12 @@ button, input, select, textarea {
   }
 
   .kpi-tag {
-    font-size: 9px;
+    font-size: 8.5px;
     padding: 2px 4px;
   }
 
   .kpi-sub {
-    font-size: 9.5px;
+    font-size: 9px;
     gap: 2px 6px;
   }
 
@@ -1136,16 +1146,27 @@ button, input, select, textarea {
     gap: 5px;
   }
 
+  .quota-top-nums {
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .quota-left-metric {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+  }
+
   .quota-pct-big {
-    font-size: 19px;
+    font-size: 18px;
   }
 
   .quota-pct-label {
-    font-size: 8.5px;
+    font-size: 8px;
   }
 
   .quota-used-side {
-    font-size: 10px;
+    font-size: 9.5px;
   }
 
   .nier-bar-wrap {
@@ -1153,7 +1174,7 @@ button, input, select, textarea {
   }
 
   .quota-meta-row {
-    font-size: 9.5px;
+    font-size: 8.8px;
     gap: 4px;
   }
 
@@ -1195,8 +1216,14 @@ button, input, select, textarea {
 
   .nier-table th,
   .nier-table td {
-    padding: 6px 7px;
-    font-size: 10.5px;
+    padding: 5px 6px;
+    font-size: 9.5px;
+  }
+
+  .day-pill {
+    font-size: 7.5px;
+    padding: 0 3px;
+    margin-left: 3px;
   }
 
   .telemetry-grid {

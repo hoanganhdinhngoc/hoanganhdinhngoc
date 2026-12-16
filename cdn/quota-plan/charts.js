@@ -15,7 +15,10 @@
 
         _setupEvents() {
             if (typeof ResizeObserver !== 'undefined') {
-                this._ro = new ResizeObserver(() => this.draw());
+                this._ro = new ResizeObserver(() => {
+                    if (this._rafId) cancelAnimationFrame(this._rafId);
+                    this._rafId = requestAnimationFrame(() => this.draw());
+                });
                 this._ro.observe(this.canvas.parentElement || this.canvas);
             } else {
                 window.addEventListener('resize', this._boundResize);
@@ -98,11 +101,11 @@
             if (width <= 10 || height <= 10) return;
 
             this.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-            if (canvas.width !== Math.floor(width * this.dpr) || canvas.height !== Math.floor(height * this.dpr)) {
-                canvas.width = Math.floor(width * this.dpr);
-                canvas.height = Math.floor(height * this.dpr);
-                canvas.style.width = `${width}px`;
-                canvas.style.height = `${height}px`;
+            const targetW = Math.floor(width * this.dpr);
+            const targetH = Math.floor(height * this.dpr);
+            if (canvas.width !== targetW || canvas.height !== targetH) {
+                canvas.width = targetW;
+                canvas.height = targetH;
             }
 
             const ctx = this.ctx;
