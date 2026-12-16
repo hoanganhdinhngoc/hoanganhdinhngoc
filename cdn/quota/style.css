@@ -1006,6 +1006,15 @@ button, input, select, textarea {
 }
 
 /* ---------------- Responsive / Ultra-Compact Mobile (< 768px) ---------------- */
+@media (max-width: 1140px) {
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 12px;
+  }
+}
+
 @media (max-width: 960px) {
   .col-6 {
     grid-column: span 12;
