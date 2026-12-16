@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -27,36 +27,36 @@
       <div class="topbar-left">
         <div class="brand-mark">
           <span class="brand-square" aria-hidden="true"></span>
-          <span class="brand-title">QUOTA // PLAN</span>
+          <span class="brand-title" data-i18n="brandTitle">QUOTA // PLAN</span>
         </div>
-        <div id="live-badge" class="live-badge is-demo" title="Trạng thái đồng bộ dữ liệu">
+        <div id="live-badge" class="live-badge is-demo" title="Sync status">
           <span class="live-dot"></span>
           <span id="live-badge-short" class="mono">DEMO</span>
-          <span id="live-badge-text" class="live-badge-text">CHƯA NỐI SYNC</span>
+          <span id="live-badge-text" class="live-badge-text">NO SYNC YET</span>
         </div>
       </div>
 
       <nav class="topbar-tabs" aria-label="Quota Tabs">
         <button id="tab-btn-google" class="themebutton tab-btn active" type="button" data-tab="google">
-          <i class="fas fa-crosshairs"></i> <span>GOOGLE</span>
+          <i class="fas fa-crosshairs"></i> <span data-i18n="tabGoogle">GOOGLE PLAN</span>
         </button>
         <button id="tab-btn-others" class="themebutton tab-btn" type="button" data-tab="others">
-          <i class="fas fa-layer-group"></i> <span>MODEL KHÁC</span>
+          <i class="fas fa-layer-group"></i> <span data-i18n="tabOthers">OTHER MODELS</span>
         </button>
       </nav>
 
       <div class="topbar-actions">
         <span id="sync-age" class="sync-age mono">--</span>
-        <button id="btn-refresh" class="themebutton icon-btn" type="button" title="Làm mới dữ liệu ngay">
+        <button id="btn-refresh" class="themebutton icon-btn" type="button" data-i18n-title="btnRefreshTitle" title="Refresh live data">
           <i class="fas fa-sync-alt"></i>
         </button>
-        <button id="btn-open-sync" class="themebutton icon-btn" type="button" title="Cập nhật / Cấu hình Cloudflare Sync">
+        <button id="btn-open-sync" class="themebutton icon-btn" type="button" data-i18n-title="btnSyncTitle" title="Sync / Input quota data">
           <i class="fas fa-terminal"></i>
         </button>
-        <button id="btn-open-settings" class="themebutton icon-btn" type="button" title="Cài đặt kế hoạch tuần">
+        <button id="btn-open-settings" class="themebutton icon-btn" type="button" data-i18n-title="btnSettingsTitle" title="Plan & Language settings">
           <i class="fas fa-sliders-h"></i>
         </button>
-        <button id="btn-toggle-theme" class="themebutton icon-btn" type="button" title="Đổi giao diện Sáng / Tối NieR">
+        <button id="btn-toggle-theme" class="themebutton icon-btn" type="button" data-i18n-title="btnThemeTitle" title="Toggle NieR Light / Dark theme">
           <i class="fas fa-adjust"></i>
         </button>
       </div>
@@ -65,95 +65,95 @@
     <!-- DEMO / CONNECTION NOTICE -->
     <div id="notice-strip" class="notice-strip section">
       <div>
-        <strong><i class="fas fa-satellite-dish"></i> Chế độ xem mẫu:</strong>
-        <span id="notice-msg">Cloudflare KV chưa nhận snapshot thật từ <code>agy usage --json</code>. Bấm icon terminal để dán JSON hoặc nối cron 24/7.</span>
+        <strong id="notice-label"><i class="fas fa-satellite-dish"></i> <span data-i18n="noticeDemoLabel">Demo Preview:</span></strong>
+        <span id="notice-msg" data-i18n="noticeDemoMsg">Cloudflare KV has not received a live snapshot from agy usage --json yet. Click the terminal icon to paste JSON or set up 24/7 cron.</span>
       </div>
-      <button id="btn-notice-sync" class="themebutton" type="button">Nối Sync / Nhập JSON</button>
+      <button id="btn-notice-sync" class="themebutton" type="button" data-i18n="noticeSyncBtn">Sync / Input JSON</button>
     </div>
 
     <!-- ================= TAB 1: GOOGLE QUOTA & WEEKLY PLAN ================= -->
     <main id="tab-google" class="dash-grid">
       <!-- 1. HERO DAILY PLAN STRIP -->
-      <section class="col-12 hero-pair" aria-label="Kế hoạch hôm nay">
+      <section class="col-12 hero-pair" aria-label="Today's Plan">
         <article id="card-today-plan" class="section hero-card accent-cyan">
           <div class="kpi-kicker">
-            <span>KẾ HOẠCH HÔM NAY</span>
+            <span data-i18n="heroTodayPlan">TODAY'S PLAN</span>
             <span id="today-date-pill" class="mono">--/--</span>
           </div>
           <div class="kpi-main-row">
             <div id="kpi-today-target" class="kpi-value">--%</div>
-            <span id="kpi-today-used-tag" class="kpi-tag">Đã tiêu --%</span>
+            <span id="kpi-today-used-tag" class="kpi-tag">Spent --%</span>
           </div>
           <div class="kpi-sub">
-            <span>Mục tiêu tuần: <strong id="sub-target-end">97.5%</strong> (dư ≤5%)</span>
-            <span>Đầu ngày: <strong id="sub-today-start">--%</strong></span>
+            <span><span data-i18n="weekGoalPrefix">Week Goal:</span> <strong id="sub-target-end">97.5%</strong> (<span data-i18n="wasteTargetNote">waste ≤5%</span>)</span>
+            <span><span data-i18n="dayStartPrefix">Day Start:</span> <strong id="sub-today-start">--%</strong></span>
           </div>
         </article>
 
         <article id="card-today-remaining" class="section hero-card accent-green">
           <div class="kpi-kicker">
-            <span>CÒN PHẢI DÙNG HÔM NAY</span>
+            <span data-i18n="heroRemainingToday">REMAINING TODAY</span>
             <span id="eod-countdown" class="mono">EOD --:--</span>
           </div>
           <div class="kpi-main-row">
             <div id="kpi-today-remaining" class="kpi-value">--%</div>
-            <span id="kpi-today-pace-tag" class="kpi-tag">--%/giờ</span>
+            <span id="kpi-today-pace-tag" class="kpi-tag">--%/hr</span>
           </div>
           <div class="kpi-sub">
-            <span id="sub-active-hours-left">Còn --h hoạt động</span>
-            <span id="sub-5h-fit">5h check: --</span>
+            <span id="sub-active-hours-left">--h active left</span>
+            <span id="sub-5h-fit">5h left --%</span>
           </div>
         </article>
       </section>
 
       <!-- 2. WEEKLY & 5-HOUR QUOTA GAUGES -->
-      <section class="col-12 quota-pair" aria-label="Thông số Quota Google">
+      <section class="col-12 quota-pair" aria-label="Google Quota Telemetry">
         <article class="section quota-card">
           <div class="sectionTitle">
-            <span><i class="fas fa-calendar-week"></i> QUOTA TUẦN (GOOGLE)</span>
+            <span><i class="fas fa-calendar-week"></i> <span data-i18n="weeklyTitle">WEEKLY QUOTA (GOOGLE)</span></span>
             <span id="weekly-reset-clock" class="mono">--d --h</span>
           </div>
           <div class="quota-body">
             <div class="quota-top-nums">
-              <div>
+              <div class="quota-left-metric">
                 <span id="weekly-rem-pct" class="quota-pct-big">--%</span>
-                <span class="quota-pct-label">Còn lại</span>
+                <span class="quota-pct-label" data-i18n="remainingLabel">REMAINING</span>
               </div>
               <div class="quota-used-side">
-                Đã tiêu: <strong id="weekly-used-pct">--%</strong>
+                <span data-i18n="usedLabel">Used:</span> <strong id="weekly-used-pct">--%</strong>
               </div>
             </div>
-            <div class="nier-bar-wrap" title="Tiến độ tiêu thụ tuần vs mốc mục tiêu">
+            <div class="nier-bar-wrap" title="Weekly consumption vs cycle target">
               <div id="weekly-bar-fill" class="nier-bar-fill" style="width: 0%"></div>
-              <div id="weekly-ideal-marker" class="nier-bar-marker" style="left: 0%" title="Mốc kế hoạch lý tưởng tại thời điểm hiện tại"></div>
+              <div id="weekly-ideal-marker" class="nier-bar-marker" style="left: 0%" title="Ideal pace marker"></div>
             </div>
             <div class="quota-meta-row">
               <span id="weekly-reset-exact">Reset: --</span>
-              <span>Chu kỳ qua: <strong id="cycle-elapsed-pct" class="mono">--%</strong></span>
+              <span><span data-i18n="elapsedPrefix">Elapsed:</span> <strong id="cycle-elapsed-pct" class="mono">--%</strong></span>
             </div>
           </div>
         </article>
 
         <article class="section quota-card">
           <div class="sectionTitle">
-            <span><i class="fas fa-hourglass-half"></i> QUOTA 5 GIỜ (BURST)</span>
+            <span><i class="fas fa-hourglass-half"></i> <span data-i18n="fiveHourTitle">5-HOUR QUOTA (BURST)</span></span>
             <span id="fiveh-reset-clock" class="mono">--:--:--</span>
           </div>
           <div class="quota-body">
             <div class="quota-top-nums">
-              <div>
+              <div class="quota-left-metric">
                 <span id="fiveh-rem-pct" class="quota-pct-big">--%</span>
-                <span class="quota-pct-label">Còn lại</span>
+                <span class="quota-pct-label" data-i18n="remainingLabel">REMAINING</span>
               </div>
               <div class="quota-used-side">
-                Đã tiêu: <strong id="fiveh-used-pct">--%</strong>
+                <span data-i18n="usedLabel">Used:</span> <strong id="fiveh-used-pct">--%</strong>
               </div>
             </div>
             <div class="nier-bar-wrap">
               <div id="fiveh-bar-fill" class="nier-bar-fill" style="width: 0%"></div>
             </div>
             <div class="quota-meta-row">
-              <span id="fiveh-reset-exact">Reset lúc: --</span>
+              <span id="fiveh-reset-exact">Resets at: --</span>
               <span id="fiveh-window-note" class="mono">--</span>
             </div>
           </div>
@@ -163,25 +163,25 @@
       <!-- 3. PACE VERDICT BANNER -->
       <section id="verdict-bar" class="col-12 section verdict-bar status-OPTIMAL">
         <div class="verdict-left">
-          <span id="verdict-badge" class="verdict-badge">TỐI ƯU</span>
-          <span id="verdict-text" class="verdict-text">Đang tính toán quỹ đạo tiêu thụ tuần...</span>
+          <span id="verdict-badge" class="verdict-badge">OPTIMAL</span>
+          <span id="verdict-text" class="verdict-text">Calculating weekly quota trajectory...</span>
         </div>
-        <span id="verdict-sub" class="verdict-sub">Dự kiến kết tuần: --%</span>
+        <span id="verdict-sub" class="verdict-sub">Projected end: --%</span>
       </section>
 
-      <!-- 4. MAIN WEEKLY BURN TRAJECTORY LINE CHART (VISIBLE ABOVE THE FOLD!) -->
+      <!-- 4. MAIN WEEKLY BURN TRAJECTORY LINE CHART -->
       <section class="col-12 section">
         <div class="sectionTitle">
-          <span><i class="fas fa-chart-line"></i> BIỂU ĐỒ ĐƯỜNG QUỸ ĐẠO QUOTA TUẦN & KẾ HOẠCH TÁI CÂN BẰNG</span>
-          <span id="chart-weekly-meta" class="mono">Mục tiêu dư ≤ 5%</span>
+          <span><i class="fas fa-chart-line"></i> <span data-i18n="chartWeeklyTitle">WEEKLY QUOTA TRAJECTORY & REBALANCED PLAN</span></span>
+          <span class="mono" data-i18n="chartWeeklyMeta">Target waste ≤ 5%</span>
         </div>
         <div class="chart-box">
           <div class="chart-legend">
-            <span class="legend-item"><span class="legend-swatch" style="background: var(--nier-dark)"></span> Thực tế đã tiêu</span>
-            <span class="legend-item"><span class="legend-swatch dashed" style="color: var(--brilliant-cyan)"></span> Kế hoạch điều chỉnh từ bây giờ</span>
-            <span class="legend-item"><span class="legend-swatch dashed" style="color: var(--ink-soft)"></span> Lý tưởng đầu tuần</span>
-            <span class="legend-item"><span class="legend-swatch dashed" style="color: var(--inacc-amber)"></span> Dự phóng tốc độ hiện tại</span>
-            <span class="legend-item"><span class="legend-swatch" style="height: 8px; background: rgba(78,122,69,0.28); border: 1px solid var(--best-green)"></span> Vùng về đích 95–100%</span>
+            <span class="legend-item"><span class="legend-swatch" style="background: var(--nier-dark)"></span> <span data-i18n="legendActual">Actual Used</span></span>
+            <span class="legend-item"><span class="legend-swatch dashed" style="color: var(--brilliant-cyan)"></span> <span data-i18n="legendReplanned">Rebalanced Plan</span></span>
+            <span class="legend-item"><span class="legend-swatch dashed" style="color: var(--ink-soft)"></span> <span data-i18n="legendIdeal">Cycle Ideal</span></span>
+            <span class="legend-item"><span class="legend-swatch dashed" style="color: var(--inacc-amber)"></span> <span data-i18n="legendProjected">Current Pace Forecast</span></span>
+            <span class="legend-item"><span class="legend-swatch" style="height: 8px; background: rgba(78,122,69,0.28); border: 1px solid var(--best-green)"></span> <span data-i18n="legendBand">95–100% Target Zone</span></span>
           </div>
           <div class="chart-canvas-wrap">
             <canvas id="chart-weekly"></canvas>
@@ -189,20 +189,20 @@
         </div>
       </section>
 
-      <!-- 5. DAY-BY-DAY ROADMAP TABLE -->
-      <section class="col-7 section">
+      <!-- 5. DAY-BY-DAY ROADMAP TABLE & 5-HOUR HISTORY CHART (BALANCED 50/50) -->
+      <section class="col-6 section card-stretch">
         <div class="sectionTitle">
-          <span><i class="fas fa-list-ol"></i> LỘ TRÌNH PHÂN BỔ TỪNG NGÀY ĐẾN RESET TUẦN</span>
-          <span id="roadmap-total-rem" class="mono">Còn cần tiêu: --%</span>
+          <span><i class="fas fa-list-ol"></i> <span data-i18n="roadmapTitle">DAILY ALLOCATION ROADMAP TO WEEKLY RESET</span></span>
+          <span id="roadmap-total-rem" class="mono">Left to spend: --%</span>
         </div>
         <div class="roadmap-wrap">
           <table class="nier-table">
             <thead>
               <tr>
-                <th>Ngày</th>
-                <th>Giờ hiệu lực</th>
-                <th>Kế hoạch ngày</th>
-                <th>Tích lũy mục tiêu</th>
+                <th data-i18n="colDay">Day</th>
+                <th class="num-col" data-i18n="colActiveHrs">Active Hrs</th>
+                <th class="num-col" data-i18n="colDailyTarget">Daily Target</th>
+                <th class="num-col" data-i18n="colCumulative">Cumulative</th>
               </tr>
             </thead>
             <tbody id="roadmap-tbody"></tbody>
@@ -210,19 +210,18 @@
         </div>
       </section>
 
-      <!-- 6. 5-HOUR BURN HISTORY LINE CHART -->
-      <section class="col-5 section">
+      <section class="col-6 section card-stretch">
         <div class="sectionTitle">
-          <span><i class="fas fa-wave-square"></i> LỊCH SỬ QUOTA 5 GIỜ</span>
+          <span><i class="fas fa-wave-square"></i> <span data-i18n="chart5hTitle">5-HOUR BURST HISTORY</span></span>
           <div class="chart-switch-group">
-            <button id="btn-5h-24" class="chart-mini-btn active" type="button">24H</button>
-            <button id="btn-5h-7d" class="chart-mini-btn" type="button">7 NGÀY</button>
+            <button id="btn-5h-24" class="chart-mini-btn active" type="button" data-i18n="btn24h">24H</button>
+            <button id="btn-5h-7d" class="chart-mini-btn" type="button" data-i18n="btn7d">7 DAYS</button>
           </div>
         </div>
-        <div class="chart-box">
+        <div class="chart-box chart-box-stretch">
           <div class="chart-legend">
-            <span class="legend-item"><span class="legend-swatch" style="background: var(--alert-red)"></span> % Đã tiêu cửa sổ 5h</span>
-            <span class="legend-item"><span class="legend-swatch dashed" style="color: var(--best-green)"></span> % Tuần tích lũy</span>
+            <span class="legend-item"><span class="legend-swatch" style="background: var(--alert-red)"></span> <span data-i18n="legend5hUsed">5h Window Used %</span></span>
+            <span class="legend-item"><span class="legend-swatch dashed" style="color: var(--best-green)"></span> <span data-i18n="legendWeeklyCum">Weekly Cumulative %</span></span>
           </div>
           <div class="chart-canvas-wrap chart-sm">
             <canvas id="chart-5h"></canvas>
@@ -230,52 +229,52 @@
         </div>
       </section>
 
-      <!-- 7. ALL TELEMETRY PARAMETERS -->
+      <!-- 6. ALL TELEMETRY PARAMETERS -->
       <section class="col-12 section">
         <div class="sectionTitle">
-          <span><i class="fas fa-microchip"></i> TOÀN BỘ THAM SỐ TELEMETRY & DỰ PHÓNG</span>
+          <span><i class="fas fa-microchip"></i> <span data-i18n="teleTitle">TELEMETRY PARAMETERS & PROJECTIONS</span></span>
           <span id="tele-plan-badge" class="mono">Google AI Pro</span>
         </div>
         <div class="telemetry-grid">
           <div class="tele-item">
-            <div class="tele-label">Tốc độ đốt TB tuần</div>
-            <div id="tele-avg-daily" class="tele-val">--%/ngày</div>
-            <div id="tele-avg-hourly" class="tele-sub">--%/giờ · 24h gần nhất: --</div>
+            <div class="tele-label" data-i18n="teleAvgBurn">Avg Weekly Burn</div>
+            <div id="tele-avg-daily" class="tele-val">--%/day</div>
+            <div id="tele-avg-hourly" class="tele-sub">--%/hr · Last 24h: --</div>
           </div>
           <div class="tele-item">
-            <div class="tele-label">Nhịp cần giữ từ lúc này</div>
-            <div id="tele-req-daily" class="tele-val">--%/ngày</div>
-            <div id="tele-req-hourly" class="tele-sub">Hôm nay: --%/giờ hoạt động</div>
+            <div class="tele-label" data-i18n="teleReqPace">Required Pace From Now</div>
+            <div id="tele-req-daily" class="tele-val">--%/day</div>
+            <div id="tele-req-hourly" class="tele-sub">Today: --%/active hr</div>
           </div>
           <div class="tele-item">
-            <div class="tele-label">Dự kiến lúc Reset tuần</div>
+            <div class="tele-label" data-i18n="teleProjReset">Projected at Weekly Reset</div>
             <div id="tele-proj-end" class="tele-val">--%</div>
-            <div id="tele-proj-waste" class="tele-sub">Dư dự kiến: --%</div>
+            <div id="tele-proj-waste" class="tele-sub">Projected leftover: --%</div>
           </div>
           <div class="tele-item">
-            <div class="tele-label">Chu kỳ tuần & Model</div>
+            <div class="tele-label" data-i18n="teleCycleWindow">Weekly Cycle & Models</div>
             <div id="tele-cycle-dates" class="tele-val">-- → --</div>
             <div id="tele-models-list" class="tele-sub">Neon / Carbon / Hydrogen</div>
           </div>
           <div class="tele-item">
-            <div class="tele-label">Khuyến nghị cửa sổ 5h</div>
+            <div class="tele-label" data-i18n="teleFiveHourAdv">5-Hour Window Advisory</div>
             <div id="tele-5h-status" class="tele-val">--</div>
             <div id="tele-5h-advice" class="tele-sub">--</div>
           </div>
           <div class="tele-item">
-            <div class="tele-label">Còn lại trong tuần</div>
-            <div id="tele-rem-hours" class="tele-val">-- giờ</div>
-            <div id="tele-elapsed-hours" class="tele-sub">Đã trôi qua: -- giờ</div>
+            <div class="tele-label" data-i18n="teleRemainingCycle">Remaining in Cycle</div>
+            <div id="tele-rem-hours" class="tele-val">--h</div>
+            <div id="tele-elapsed-hours" class="tele-sub">Elapsed: --h</div>
           </div>
           <div class="tele-item">
-            <div class="tele-label">Nguồn & Điểm lịch sử</div>
+            <div class="tele-label" data-i18n="teleSourceTitle">Data Source & History</div>
             <div id="tele-source" class="tele-val">--</div>
-            <div id="tele-history-count" class="tele-sub">-- điểm đã lưu</div>
+            <div id="tele-history-count" class="tele-sub">-- points</div>
           </div>
           <div class="tele-item">
-            <div class="tele-label">AI Credit Overages</div>
+            <div class="tele-label" data-i18n="teleCreditsTitle">AI Credit Overages</div>
             <div id="tele-credits" class="tele-val">--</div>
-            <div id="tele-baseline-src" class="tele-sub">Mốc đầu ngày: --</div>
+            <div id="tele-baseline-src" class="tele-sub">Day baseline: --</div>
           </div>
         </div>
       </section>
@@ -285,18 +284,18 @@
     <main id="tab-others" class="dash-grid hidden">
       <section class="col-12 section others-note">
         <div>
-          <strong><i class="fas fa-info-circle"></i> Các Model ngoài Google (Claude / GPT Astra):</strong>
-          Chỉ theo dõi số liệu sử dụng và mốc reset theo thời gian thực. Không tính vào kế hoạch chia quota tuần của Google.
+          <strong><i class="fas fa-info-circle"></i> <span data-i18n="othersNoteTitle">Non-Google Partner Models (Claude / GPT Astra):</span></strong>
+          <span data-i18n="othersNoteBody">Real-time usage and reset timers only. Excluded from the Google weekly quota plan.</span>
         </div>
-        <span id="others-sync-time" class="mono">Cập nhật: --</span>
+        <span id="others-sync-time" class="mono">Updated: --</span>
       </section>
 
       <section id="others-cards" class="col-12 others-cards-grid"></section>
 
       <section class="col-12 section">
         <div class="sectionTitle">
-          <span><i class="fas fa-chart-line"></i> BIỂU ĐỒ ĐƯỜNG TIÊU THỤ CÁC MODEL NGOÀI GOOGLE</span>
-          <span class="mono">% Tuần đã dùng theo thời gian</span>
+          <span><i class="fas fa-chart-line"></i> <span data-i18n="othersChartTitle">PARTNER MODELS USAGE TIMELINE</span></span>
+          <span class="mono" data-i18n="othersChartMeta">Weekly Used % over time</span>
         </div>
         <div class="chart-box">
           <div id="others-legend" class="chart-legend"></div>
@@ -312,30 +311,30 @@
   <div id="modal-sync" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
     <div class="popupSection">
       <div class="popupHeader">
-        <span id="sync-modal-title"><i class="fas fa-terminal"></i> ĐỒNG BỘ CLOUDFLARE & CẬP NHẬT DỮ LIỆU</span>
+        <span id="sync-modal-title"><i class="fas fa-terminal"></i> <span data-i18n="syncModalTitle">CLOUDFLARE SYNC & DATA INPUT</span></span>
         <button class="popupClose" type="button" data-close="modal-sync">X</button>
       </div>
       <div class="popupBody">
         <div class="subtab-bar">
-          <button class="themebutton active" type="button" data-sync-pane="pane-paste">Dán `agy usage`</button>
-          <button class="themebutton" type="button" data-sync-pane="pane-manual">Nhập nhanh %</button>
-          <button class="themebutton" type="button" data-sync-pane="pane-collector">Cài Cron 24/7</button>
+          <button class="themebutton active" type="button" data-sync-pane="pane-paste" data-i18n="subtabPaste">Paste `agy usage`</button>
+          <button class="themebutton" type="button" data-sync-pane="pane-manual" data-i18n="subtabManual">Quick Input %</button>
+          <button class="themebutton" type="button" data-sync-pane="pane-collector" data-i18n="subtabCollector">24/7 Cron Setup</button>
         </div>
 
         <div class="field-group">
-          <label class="field-label" for="input-sync-secret">QUOTA_SYNC_SECRET (để đẩy dữ liệu lên Cloudflare KV cho mọi thiết bị xem)</label>
-          <input id="input-sync-secret" class="nier-input mono" type="password" placeholder="Nhập secret nếu muốn đẩy thẳng lên hoanganhdinhngoc.io.vn..." autocomplete="off" />
+          <label class="field-label" for="input-sync-secret" data-i18n="labelSyncSecret">QUOTA_SYNC_SECRET (to push snapshots to Cloudflare KV across all devices)</label>
+          <input id="input-sync-secret" class="nier-input mono" type="password" data-i18n-placeholder="phSyncSecret" placeholder="Enter secret to push directly to hoanganhdinhngoc.io.vn..." autocomplete="off" />
         </div>
 
         <!-- Pane A: Paste JSON or text -->
         <div id="pane-paste" class="sync-pane">
           <div class="field-group">
-            <label class="field-label" for="input-agy-raw">Dán output từ lệnh <code>agy usage --json</code> hoặc text <code>/usage</code></label>
-            <textarea id="input-agy-raw" class="nier-textarea" placeholder='{"command":{"data":{"groups":[{"name":"Google Gemini","buckets":[{"id":"weekly","remaining_fraction":0.45,"reset_time":"2026-12-20T00:00:00Z"},{"id":"5h","remaining_fraction":0.62,"reset_time":"2026-12-16T23:00:00Z"}]}]}}} '></textarea>
+            <label class="field-label" for="input-agy-raw" data-i18n="labelPasteRaw">Paste JSON output from agy usage --json or /usage text</label>
+            <textarea id="input-agy-raw" class="nier-textarea" placeholder='{"command":{"data":{"groups":[{"name":"Google Gemini","buckets":[{"id":"weekly","remaining_fraction":0.72,"reset_time":"2026-12-20T09:30:10Z"}]}]}}}'></textarea>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-            <button id="btn-push-raw-cloud" class="themebutton" type="button"><i class="fas fa-cloud-upload-alt"></i> Đẩy lên Cloudflare</button>
-            <button id="btn-apply-raw-local" class="themebutton" type="button"><i class="fas fa-laptop"></i> Chỉ xem trên máy này</button>
+          <div class="modal-actions-row">
+            <button id="btn-push-raw-cloud" class="themebutton" type="button"><i class="fas fa-cloud-upload-alt"></i> <span data-i18n="btnPushCloud">Push to Cloudflare</span></button>
+            <button id="btn-apply-raw-local" class="themebutton" type="button"><i class="fas fa-laptop"></i> <span data-i18n="btnApplyLocal">Preview Locally</span></button>
           </div>
         </div>
 
@@ -343,59 +342,59 @@
         <div id="pane-manual" class="sync-pane hidden">
           <div class="form-grid-2">
             <div class="field-group">
-              <label class="field-label" for="man-g-week-rem">Google Tuần còn (%)</label>
+              <label class="field-label" for="man-g-week-rem" data-i18n="manGoogleWeekRem">Google Weekly Left (%)</label>
               <input id="man-g-week-rem" class="nier-input mono" type="number" min="0" max="100" step="0.1" />
             </div>
             <div class="field-group">
-              <label class="field-label" for="man-g-week-reset">Reset tuần (giờ nữa hoặc ISO)</label>
-              <input id="man-g-week-reset" class="nier-input mono" type="text" placeholder="vd: 3d 14h hoặc 2026-12-20T00:00:00Z" />
+              <label class="field-label" for="man-g-week-reset" data-i18n="manGoogleWeekReset">Weekly Reset (e.g. 3d 14h or ISO)</label>
+              <input id="man-g-week-reset" class="nier-input mono" type="text" placeholder="3d 14h / ISO" />
             </div>
             <div class="field-group">
-              <label class="field-label" for="man-g-5h-rem">Google 5h còn (%)</label>
+              <label class="field-label" for="man-g-5h-rem" data-i18n="manGoogle5hRem">Google 5h Left (%)</label>
               <input id="man-g-5h-rem" class="nier-input mono" type="number" min="0" max="100" step="0.1" />
             </div>
             <div class="field-group">
-              <label class="field-label" for="man-g-5h-reset">Reset 5h (vd: 2h 30m)</label>
-              <input id="man-g-5h-reset" class="nier-input mono" type="text" placeholder="vd: 2h 30m" />
+              <label class="field-label" for="man-g-5h-reset" data-i18n="manGoogle5hReset">5h Reset (e.g. 2h 30m)</label>
+              <input id="man-g-5h-reset" class="nier-input mono" type="text" placeholder="2h 30m" />
             </div>
             <div class="field-group">
-              <label class="field-label" for="man-claude-week">Claude Tuần còn (%)</label>
+              <label class="field-label" for="man-claude-week" data-i18n="manClaudeWeek">Claude Weekly Left (%)</label>
               <input id="man-claude-week" class="nier-input mono" type="number" min="0" max="100" step="0.1" />
             </div>
             <div class="field-group">
-              <label class="field-label" for="man-claude-5h">Claude 5h còn (%)</label>
+              <label class="field-label" for="man-claude-5h" data-i18n="manClaude5h">Claude 5h Left (%)</label>
               <input id="man-claude-5h" class="nier-input mono" type="number" min="0" max="100" step="0.1" />
             </div>
             <div class="field-group">
-              <label class="field-label" for="man-gpt-week">GPT Astra Tuần còn (%)</label>
+              <label class="field-label" for="man-gpt-week" data-i18n="manGptWeek">GPT Astra Weekly Left (%)</label>
               <input id="man-gpt-week" class="nier-input mono" type="number" min="0" max="100" step="0.1" />
             </div>
             <div class="field-group">
-              <label class="field-label" for="man-gpt-5h">GPT Astra 5h còn (%)</label>
+              <label class="field-label" for="man-gpt-5h" data-i18n="manGpt5h">GPT Astra 5h Left (%)</label>
               <input id="man-gpt-5h" class="nier-input mono" type="number" min="0" max="100" step="0.1" />
             </div>
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
-            <button id="btn-push-manual-cloud" class="themebutton" type="button"><i class="fas fa-cloud-upload-alt"></i> Lưu lên Cloudflare</button>
-            <button id="btn-apply-manual-local" class="themebutton" type="button"><i class="fas fa-laptop"></i> Lưu trên máy này</button>
+          <div class="modal-actions-row">
+            <button id="btn-push-manual-cloud" class="themebutton" type="button"><i class="fas fa-cloud-upload-alt"></i> <span data-i18n="btnSaveCloud">Save to Cloudflare</span></button>
+            <button id="btn-apply-manual-local" class="themebutton" type="button"><i class="fas fa-laptop"></i> <span data-i18n="btnSaveLocal">Save Locally</span></button>
           </div>
         </div>
 
         <!-- Pane C: 24/7 Collector Setup -->
         <div id="pane-collector" class="sync-pane hidden">
           <div class="field-group">
-            <div class="field-label">1. API Endpoint trên Cloudflare của anh</div>
+            <div class="field-label" data-i18n="collectorStep1">1. Cloudflare API Endpoint</div>
             <div id="collector-api-url" class="code-block">https://hoanganhdinhngoc.io.vn/api/quota</div>
           </div>
           <div class="field-group" style="margin-top:8px;">
-            <div class="field-label">2. Cài trên VPS Linux (chạy 24/7 kể cả khi tắt PC)</div>
+            <div class="field-label" data-i18n="collectorStep2">2. Linux VPS 24/7 Cron (runs even when PC is off)</div>
             <div class="code-block">curl -fsSL https://antigravity.google/cli/install.sh | bash
 agy login --no-browser
-# Tạo ~/.quota-sync.env chứa QUOTA_SYNC_SECRET=... rồi thêm crontab mỗi 5 phút:
-*/5 * * * * /root/sync-quota.sh &gt;&gt; /var/log/quota-sync.log 2&gt;&amp;1</div>
+# Put QUOTA_SYNC_SECRET=... inside ~/.quota-sync.env, then add cron every 5 min:
+*/5 * * * * $HOME/sync-quota.sh &gt;&gt; $HOME/quota-sync.log 2&gt;&amp;1</div>
           </div>
           <div class="field-group" style="margin-top:8px;">
-            <div class="field-label">3. Hoặc chạy trên Windows PC</div>
+            <div class="field-label" data-i18n="collectorStep3">3. Or run on Windows PC</div>
             <div class="code-block">powershell -ExecutionPolicy Bypass -File .\collectors\sync-quota.ps1 -IntervalMinutes 5</div>
           </div>
         </div>
@@ -405,61 +404,69 @@ agy login --no-browser
     </div>
   </div>
 
-  <!-- ================= MODAL: PLAN SETTINGS ================= -->
+  <!-- ================= MODAL: PLAN & LANGUAGE SETTINGS ================= -->
   <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
     <div class="popupSection">
       <div class="popupHeader">
-        <span id="settings-modal-title"><i class="fas fa-sliders-h"></i> CẤU HÌNH KẾ HOẠCH QUOTA TUẦN</span>
+        <span id="settings-modal-title"><i class="fas fa-sliders-h"></i> <span data-i18n="settingsModalTitle">WEEKLY PLAN & PREFERENCES</span></span>
         <button class="popupClose" type="button" data-close="modal-settings">X</button>
       </div>
       <div class="popupBody">
         <div class="form-grid-2">
           <div class="field-group">
-            <label class="field-label" for="set-target-end">Mục tiêu dùng hết cuối tuần (% — từ 95% đến 100%)</label>
+            <label class="field-label" for="set-lang" data-i18n="labelLang">Interface Language</label>
+            <select id="set-lang" class="nier-select">
+              <option value="en">English</option>
+              <option value="vi">Tiếng Việt</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="set-poll-sec" data-i18n="labelPollSec">Real-Time Auto Refresh</label>
+            <select id="set-poll-sec" class="nier-select mono">
+              <option value="15" data-i18n="poll15">Every 15s</option>
+              <option value="30" selected data-i18n="poll30">Every 30s</option>
+              <option value="60" data-i18n="poll60">Every 60s</option>
+              <option value="0" data-i18n="poll0">Manual</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="set-target-end" data-i18n="labelTargetEnd">Target Week-End Usage (% — 95% to 100%)</label>
             <input id="set-target-end" class="nier-input mono" type="number" min="95" max="100" step="0.5" value="97.5" />
           </div>
           <div class="field-group">
-            <label class="field-label" for="set-weekend-weight">Trọng số cuối tuần T7/CN (0.5 = ít, 1 = đều)</label>
+            <label class="field-label" for="set-weekend-weight" data-i18n="labelWeekendWeight">Weekend Weight Sat/Sun (0.5 = lighter, 1 = even)</label>
             <input id="set-weekend-weight" class="nier-input mono" type="number" min="0.1" max="2" step="0.1" value="1.0" />
           </div>
           <div class="field-group">
-            <label class="field-label" for="set-active-start">Giờ bắt đầu làm việc (0–23)</label>
+            <label class="field-label" for="set-active-start" data-i18n="labelActiveStart">Active Start Hour (0–23)</label>
             <input id="set-active-start" class="nier-input mono" type="number" min="0" max="23" step="1" value="0" />
           </div>
           <div class="field-group">
-            <label class="field-label" for="set-active-end">Giờ kết thúc làm việc (1–24)</label>
+            <label class="field-label" for="set-active-end" data-i18n="labelActiveEnd">Active End Hour (1–24)</label>
             <input id="set-active-end" class="nier-input mono" type="number" min="1" max="24" step="1" value="24" />
           </div>
           <div class="field-group">
-            <label class="field-label" for="set-poll-sec">Chu kỳ tự cập nhật real-time</label>
-            <select id="set-poll-sec" class="nier-select mono">
-              <option value="15">Mỗi 15 giây</option>
-              <option value="30" selected>Mỗi 30 giây</option>
-              <option value="60">Mỗi 60 giây</option>
-              <option value="0">Thủ công</option>
+            <label class="field-label" for="set-sound-enabled" data-i18n="labelSound">NieR UI Sound Effects</label>
+            <select id="set-sound-enabled" class="nier-select">
+              <option value="0" selected data-i18n="soundOff">Off</option>
+              <option value="1" data-i18n="soundOn">On (NieR core SFX)</option>
             </select>
           </div>
           <div class="field-group">
-            <label class="field-label" for="set-sound-enabled">Âm thanh UI NieR</label>
-            <select id="set-sound-enabled" class="nier-select">
-              <option value="0" selected>Tắt</option>
-              <option value="1">Bật (NieR core SFX)</option>
-            </select>
+            <label class="field-label" for="set-api-override" data-i18n="labelApiOverride">API Endpoint Override (auto-detects /api/quota by default)</label>
+            <input id="set-api-override" class="nier-input mono" type="text" placeholder="/api/quota" />
           </div>
         </div>
-        <div class="field-group">
-          <label class="field-label" for="set-api-override">API Endpoint (mặc định tự nhận /api/quota trên domain)</label>
-          <input id="set-api-override" class="nier-input mono" type="text" placeholder="/api/quota" />
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button id="btn-save-settings" class="themebutton" type="button"><i class="fas fa-save"></i> Lưu cấu hình</button>
-          <button id="btn-reset-demo" class="themebutton" type="button"><i class="fas fa-undo"></i> Xóa cache máy này</button>
+        <div class="modal-actions-row">
+          <button id="btn-save-settings" class="themebutton" type="button"><i class="fas fa-save"></i> <span data-i18n="btnSaveSettings">Save Settings</span></button>
+          <button id="btn-reset-demo" class="themebutton" type="button"><i class="fas fa-undo"></i> <span data-i18n="btnClearLocal">Clear Local Cache</span></button>
         </div>
         <div id="settings-modal-msg" class="modal-msg hidden"></div>
       </div>
     </div>
   </div>
 
+  <script src="i18n.js"></script>
   <script src="planner.js"></script>
   <script src="charts.js"></script>
   <script src="app.js"></script>

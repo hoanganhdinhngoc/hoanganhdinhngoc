@@ -115,7 +115,7 @@
                 ctx.fillStyle = pal.inkSoft;
                 ctx.font = '600 12px Montserrat, sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText('Chưa có dữ liệu biểu đồ', width / 2, height / 2);
+                ctx.fillText(this.data?.emptyText || 'No chart history yet', width / 2, height / 2);
                 ctx.restore();
                 return;
             }
@@ -267,7 +267,22 @@
                 ctx.stroke();
                 ctx.restore();
 
-                // End dot
+                // Single-point guide + End dot
+                if (pts.length === 1) {
+                    const only = pts[0];
+                    const py = toY(only.y);
+                    ctx.save();
+                    ctx.strokeStyle = s.color || pal.ink;
+                    ctx.globalAlpha = 0.35;
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([3, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(pad.left, py);
+                    ctx.lineTo(pad.left + plotW, py);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
                 if (s.showEndDot !== false) {
                     const last = pts[pts.length - 1];
                     ctx.fillStyle = s.color || pal.ink;

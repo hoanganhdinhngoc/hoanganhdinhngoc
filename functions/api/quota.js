@@ -181,6 +181,9 @@ function classifyProviderGroup(text) {
     if (/gemini|google|neon|carbon|hydrogen|orchestrator|flash|pro/.test(t) && !/claude|gpt|astra|anthropic|openai/.test(t)) {
         return { id: 'google', label: 'Google Gemini', provider: 'Google', isGoogle: true };
     }
+    if (/claude|anthropic|opus|sonnet|haiku/.test(t) && /gpt|astra|openai/.test(t)) {
+        return { id: 'claude-gpt', label: 'Claude & GPT', provider: 'Anthropic / OpenAI', isGoogle: false };
+    }
     if (/claude|anthropic|opus|sonnet|haiku/.test(t)) {
         return { id: 'claude', label: 'Claude (Opus / Sonnet)', provider: 'Anthropic', isGoogle: false };
     }
@@ -403,6 +406,7 @@ function sanitizeSettings(raw) {
     const activeEndHour = Math.min(24, Math.max(activeStartHour + 1, Math.floor(Number(s.activeEndHour ?? 24))));
     const weekendWeight = Math.min(2, Math.max(0.1, Number(s.weekendWeight) || 1));
     const pollIntervalSec = Math.min(3600, Math.max(0, Math.floor(Number(s.pollIntervalSec ?? 30))));
+    const lang = s.lang === 'vi' ? 'vi' : 'en';
 
     return {
         targetEndPct: Math.round(targetEndPct * 10) / 10,
@@ -410,6 +414,7 @@ function sanitizeSettings(raw) {
         activeEndHour,
         weekendWeight: Math.round(weekendWeight * 100) / 100,
         pollIntervalSec,
+        lang,
         updatedAt: new Date().toISOString(),
     };
 }

@@ -1,6 +1,6 @@
 /* =====================================================================
    CDN || NieR Antigravity Quota Plan — style.css
-   Exact NieR:Automata YoRHa HUD theme matching chess/style.css & manga/
+   Exact NieR:Automata YoRHa HUD theme + pixel-balanced Desktop & Mobile
    ===================================================================== */
 
 :root {
@@ -160,17 +160,24 @@ button, input, select, textarea {
 }
 
 .sectionTitle {
+  min-height: 32px;
   padding: 7px 12px;
   color: var(--nier-text-light);
   background: var(--nier-header);
   font-weight: 700;
   font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: 0.9px;
+  letter-spacing: 0.8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  white-space: nowrap;
+}
+
+.sectionTitle > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 [data-theme="dark"] .sectionTitle {
@@ -179,7 +186,7 @@ button, input, select, textarea {
 
 .themebutton {
   cursor: pointer;
-  padding: 7px 12px;
+  padding: 7px 13px;
   font-weight: 700;
   color: var(--nier-dark);
   border: 2px solid var(--nier-dark);
@@ -217,21 +224,21 @@ button, input, select, textarea {
 }
 
 .icon-btn {
-  padding: 6px 9px;
-  min-width: 32px;
+  padding: 0;
+  width: 32px;
   height: 32px;
 }
 
-/* ---------------- Sticky Top Bar ---------------- */
+/* ---------------- Sticky Topbar (Desktop 3-Column Grid) ---------------- */
 .topbar {
   position: sticky;
   top: 0;
   z-index: 120;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 8px 12px;
+  gap: 12px;
+  padding: 8px 14px;
   margin-bottom: 12px;
   background: var(--nier-panel-solid);
   border: 2px solid var(--nier-dark);
@@ -244,6 +251,7 @@ button, input, select, textarea {
   align-items: center;
   gap: 10px;
   min-width: 0;
+  justify-self: start;
 }
 
 .brand-mark {
@@ -253,19 +261,19 @@ button, input, select, textarea {
 }
 
 .brand-square {
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   background: var(--nier-dark);
   box-shadow: 4px 0 0 -2px var(--ink-soft);
   flex-shrink: 0;
 }
 
 .brand-title {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: 1.4px;
   text-transform: uppercase;
-  text-shadow: 2px 2px rgba(100, 98, 86, 0.3);
+  text-shadow: 2px 2px rgba(100, 98, 86, 0.25);
   white-space: nowrap;
 }
 
@@ -302,17 +310,20 @@ button, input, select, textarea {
 .topbar-tabs {
   display: flex;
   align-items: center;
+  justify-self: center;
   gap: 6px;
 }
 
 .tab-btn {
   padding: 6px 14px;
+  height: 32px;
   font-size: 11px;
 }
 
 .topbar-actions {
   display: flex;
   align-items: center;
+  justify-self: end;
   gap: 6px;
 }
 
@@ -330,7 +341,7 @@ button, input, select, textarea {
   justify-content: space-between;
   gap: 10px;
   padding: 7px 12px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
   border-left: 4px solid var(--inacc-amber);
   background: rgba(184, 138, 45, 0.14);
   font-size: 12px;
@@ -347,24 +358,44 @@ button, input, select, textarea {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 12px;
+  align-items: stretch;
 }
 
 .col-12 { grid-column: span 12; }
-.col-7  { grid-column: span 7; }
 .col-6  { grid-column: span 6; }
-.col-5  { grid-column: span 5; }
+
+.card-stretch {
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-box-stretch {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-box-stretch .chart-canvas-wrap {
+  flex: 1;
+  min-height: 215px;
+}
 
 /* ---------------- Hero Daily Plan Strip ---------------- */
 .hero-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+  align-items: stretch;
 }
 
 .hero-card {
   position: relative;
   padding: 12px 14px;
   border-left: 4px solid var(--nier-dark);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 5px;
 }
 
 .hero-card.accent-cyan { border-left-color: var(--brilliant-cyan); }
@@ -376,35 +407,38 @@ button, input, select, textarea {
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.9px;
+  letter-spacing: 0.85px;
   color: var(--ink-soft);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+  white-space: nowrap;
+  min-height: 16px;
 }
 
 .kpi-main-row {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin: 4px 0 4px;
+  min-height: 36px;
 }
 
 .kpi-value {
   font-family: var(--font-mono);
-  font-size: 32px;
+  font-size: 31px;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.05;
   letter-spacing: -0.5px;
+  white-space: nowrap;
 }
 
 .kpi-tag {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
-  padding: 2px 6px;
+  padding: 3px 7px;
   border: 1px solid var(--nier-dark);
   background: rgba(75, 67, 64, 0.08);
   white-space: nowrap;
@@ -414,6 +448,8 @@ button, input, select, textarea {
   font-size: 11px;
   color: var(--ink-soft);
   display: flex;
+  align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
   gap: 4px 12px;
 }
@@ -428,6 +464,7 @@ button, input, select, textarea {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+  align-items: stretch;
 }
 
 .quota-card {
@@ -436,10 +473,12 @@ button, input, select, textarea {
 }
 
 .quota-body {
+  flex: 1;
   padding: 11px 13px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 9px;
 }
 
 .quota-top-nums {
@@ -447,6 +486,13 @@ button, input, select, textarea {
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
+}
+
+.quota-left-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
 }
 
 .quota-pct-big {
@@ -461,7 +507,6 @@ button, input, select, textarea {
   font-weight: 700;
   text-transform: uppercase;
   color: var(--ink-soft);
-  margin-left: 4px;
 }
 
 .quota-used-side {
@@ -469,6 +514,7 @@ button, input, select, textarea {
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 /* Segmented NieR Progress Bar */
@@ -538,12 +584,12 @@ button, input, select, textarea {
   gap: 8px;
   font-size: 11px;
   color: var(--ink-soft);
+  white-space: nowrap;
 }
 
-.countdown-pill {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  color: var(--nier-dark);
+.quota-meta-row > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ---------------- Verdict Status Strip ---------------- */
@@ -551,7 +597,7 @@ button, input, select, textarea {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   padding: 9px 13px;
   border-left: 5px solid var(--best-green);
 }
@@ -564,7 +610,7 @@ button, input, select, textarea {
 .verdict-left {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   min-width: 0;
 }
 
@@ -605,7 +651,7 @@ button, input, select, textarea {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
+  gap: 6px 14px;
   margin-bottom: 8px;
   font-size: 11px;
 }
@@ -671,6 +717,7 @@ button, input, select, textarea {
 
 /* ---------------- Day-by-Day Roadmap Table ---------------- */
 .roadmap-wrap {
+  flex: 1;
   overflow-x: auto;
 }
 
@@ -682,18 +729,26 @@ button, input, select, textarea {
 
 .nier-table th {
   text-align: left;
-  padding: 8px 10px;
+  padding: 8px 11px;
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.6px;
   border-bottom: 2px solid var(--nier-dark);
   color: var(--ink-soft);
+  white-space: nowrap;
 }
 
 .nier-table td {
-  padding: 8px 10px;
+  padding: 8px 11px;
   border-bottom: 1px solid var(--ink-faint);
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.nier-table th.num-col,
+.nier-table td.num-col {
+  text-align: right;
 }
 
 .nier-table tr.is-today {
@@ -705,10 +760,11 @@ button, input, select, textarea {
   display: inline-block;
   font-size: 9px;
   padding: 1px 5px;
-  margin-left: 5px;
+  margin-left: 6px;
   border: 1px solid var(--nier-dark);
   text-transform: uppercase;
   font-family: var(--font);
+  vertical-align: middle;
 }
 
 /* ---------------- Telemetry Parameters Grid ---------------- */
@@ -717,12 +773,17 @@ button, input, select, textarea {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   padding: 12px;
+  align-items: stretch;
 }
 
 .tele-item {
-  padding: 8px 10px;
-  border-left: 2px solid var(--nier-dark);
+  padding: 9px 11px;
+  border-left: 3px solid var(--nier-dark);
   background: rgba(75, 67, 64, 0.06);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3px;
 }
 
 .tele-label {
@@ -730,19 +791,18 @@ button, input, select, textarea {
   text-transform: uppercase;
   color: var(--ink-soft);
   font-weight: 700;
+  letter-spacing: 0.4px;
 }
 
 .tele-val {
   font-family: var(--font-mono);
   font-size: 14px;
   font-weight: 700;
-  margin-top: 2px;
 }
 
 .tele-sub {
-  font-size: 10px;
+  font-size: 10.5px;
   color: var(--ink-soft);
-  margin-top: 2px;
 }
 
 /* ---------------- Other Models Tab ---------------- */
@@ -759,22 +819,30 @@ button, input, select, textarea {
 
 .others-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 12px;
+  align-items: stretch;
+}
+
+.partner-card {
+  display: flex;
+  flex-direction: column;
 }
 
 .partner-card-body {
+  flex: 1;
   padding: 12px;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 11px;
 }
 
 .partner-bucket {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding: 8px 10px;
+  gap: 6px;
+  padding: 9px 10px;
   background: rgba(75, 67, 64, 0.06);
   border-left: 3px solid var(--nier-dark);
 }
@@ -853,19 +921,20 @@ button, input, select, textarea {
 }
 
 .field-label {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.45px;
 }
 
 .nier-input,
 .nier-textarea,
 .nier-select {
   width: 100%;
-  padding: 8px 10px;
+  height: 36px;
+  padding: 6px 10px;
   border: 1.5px solid var(--nier-dark);
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.28);
   color: var(--nier-dark);
   font-size: 12px;
   outline: none;
@@ -878,7 +947,9 @@ button, input, select, textarea {
 }
 
 .nier-textarea {
+  height: auto;
   min-height: 115px;
+  padding: 8px 10px;
   font-family: var(--font-mono);
   font-size: 11px;
   resize: vertical;
@@ -887,7 +958,15 @@ button, input, select, textarea {
 .form-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 10px 12px;
+  align-items: end;
+}
+
+.modal-actions-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
 }
 
 .code-block {
@@ -918,7 +997,7 @@ button, input, select, textarea {
 
 /* ---------------- Responsive / Ultra-Compact Mobile (< 768px) ---------------- */
 @media (max-width: 960px) {
-  .col-7, .col-5, .col-6 {
+  .col-6 {
     grid-column: span 12;
   }
   .telemetry-grid {
@@ -932,7 +1011,10 @@ button, input, select, textarea {
   }
 
   .topbar {
+    display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
     padding: 6px 8px;
     margin-bottom: 7px;
     gap: 5px 6px;
@@ -983,14 +1065,14 @@ button, input, select, textarea {
 
   .tab-btn {
     padding: 4px 8px;
+    height: 27px;
     font-size: 10px;
     width: 100%;
   }
 
   .icon-btn {
-    padding: 3px 5px;
-    min-width: 26px;
-    height: 26px;
+    width: 27px;
+    height: 27px;
     font-size: 11px;
   }
 
@@ -1016,30 +1098,37 @@ button, input, select, textarea {
 
   .hero-card {
     padding: 7px 9px;
+    gap: 3px;
   }
 
   .kpi-kicker {
     font-size: 9px;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.3px;
+  }
+
+  .kpi-main-row {
+    min-height: 28px;
+    gap: 4px;
   }
 
   .kpi-value {
-    font-size: 22px;
+    font-size: 20px;
   }
 
   .kpi-tag {
     font-size: 9px;
-    padding: 1px 4px;
+    padding: 2px 4px;
   }
 
   .kpi-sub {
-    font-size: 10px;
-    gap: 2px 8px;
+    font-size: 9.5px;
+    gap: 2px 6px;
   }
 
   .sectionTitle {
+    min-height: 26px;
     padding: 4px 8px;
-    font-size: 10px;
+    font-size: 9.5px;
   }
 
   .quota-body {
@@ -1052,7 +1141,7 @@ button, input, select, textarea {
   }
 
   .quota-pct-label {
-    font-size: 9px;
+    font-size: 8.5px;
   }
 
   .quota-used-side {
@@ -1065,11 +1154,12 @@ button, input, select, textarea {
 
   .quota-meta-row {
     font-size: 9.5px;
+    gap: 4px;
   }
 
   .verdict-bar {
     padding: 6px 8px;
-    gap: 6px;
+    gap: 5px;
     flex-direction: column;
     align-items: flex-start;
   }
@@ -1097,8 +1187,10 @@ button, input, select, textarea {
     height: 185px;
   }
 
-  .chart-canvas-wrap.chart-sm {
+  .chart-canvas-wrap.chart-sm,
+  .chart-box-stretch .chart-canvas-wrap {
     height: 165px;
+    min-height: 165px;
   }
 
   .nier-table th,

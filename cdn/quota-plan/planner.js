@@ -130,6 +130,9 @@
         if (/gemini|google|neon|carbon|hydrogen|orchestrator|flash|pro/.test(t) && !/claude|gpt|astra|anthropic|openai/.test(t)) {
             return { id: 'google', label: 'Google Gemini', provider: 'Google', isGoogle: true };
         }
+        if (/claude|anthropic|opus|sonnet|haiku/.test(t) && /gpt|astra|openai/.test(t)) {
+            return { id: 'claude-gpt', label: 'Claude & GPT', provider: 'Anthropic / OpenAI', isGoogle: false };
+        }
         if (/claude|anthropic|opus|sonnet|haiku/.test(t)) {
             return { id: 'claude', label: 'Claude (Opus / Sonnet)', provider: 'Anthropic', isGoogle: false };
         }
@@ -415,13 +418,16 @@
         const d = new Date(dayStartMs);
         const dd = String(d.getDate()).padStart(2, '0');
         const mm = String(d.getMonth() + 1).padStart(2, '0');
-        const weekdayNames = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
-        const wd = weekdayNames[d.getDay()];
+        const weekdayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const dayOfWeek = d.getDay();
+        const wd = weekdayNames[dayOfWeek];
         const isToday = dayStartMs === todayStartMs;
         const resetDayStart = getLocalDayStartMs(resetMs - 1);
         const isResetDay = dayStartMs === resetDayStart;
         return {
             dateLabel: `${wd} ${dd}/${mm}`,
+            dayOfWeek,
+            ddMm: `${dd}/${mm}`,
             isToday,
             isResetDay,
         };
@@ -628,16 +634,17 @@
         let status = 'OPTIMAL';
         let statusLabel = 'TỐI ƯU · ĐÚNG TIẾN ĐỘ';
         let statusDetail = `Dự kiến dùng ${Math.min(100, projectedEndUsedPct).toFixed(1)}% trước khi reset tuần (dư ${projectedLeftoverPct.toFixed(1)}% ≤ 5%).`;
+        let earlyDepletionHours = 0;
 
         if (weeklyRemainingPct <= 0.1) {
             status = 'EXHAUSTED';
             statusLabel = 'ĐÃ CẠN QUOTA TUẦN';
             statusDetail = 'Quota tuần Google đã hết 100%. Cần đợi đến mốc reset tuần hoặc bật AI Credit Overages.';
         } else if (projectedEndUsedPctRaw > 100.5) {
-            const earlyHours = projectedDepletionAt ? Math.max(0, (weeklyResetMs - Date.parse(projectedDepletionAt)) / HOUR_MS) : 0;
+            earlyDepletionHours = projectedDepletionAt ? Math.max(0, round1((weeklyResetMs - Date.parse(projectedDepletionAt)) / HOUR_MS)) : 0;
             status = 'DEPLETION_RISK';
             statusLabel = 'NGUY CƠ HẾT SỚM';
-            statusDetail = `Với tốc độ hiện tại (${avgDailyBurnPct.toFixed(1)}%/ngày), anh sẽ cạn 100% trước mốc reset khoảng ${earlyHours.toFixed(0)}h. Cần hạ nhịp xuống ~${requiredAvgDailyPaceFromNow.toFixed(1)}%/ngày.`;
+            statusDetail = `Với tốc độ hiện tại (${avgDailyBurnPct.toFixed(1)}%/ngày), anh sẽ cạn 100% trước mốc reset khoảng ${earlyDepletionHours.toFixed(0)}h. Cần hạ nhịp xuống ~${requiredAvgDailyPaceFromNow.toFixed(1)}%/ngày.`;
         } else if (projectedLeftoverPct > 5.0) {
             status = 'WASTE_RISK';
             statusLabel = 'NGUY CƠ THỪA > 5%';
@@ -649,9 +656,12 @@
             ? Math.max(1, Math.ceil((todayRemainingWindowEnd - fiveHourResetMs) / (5 * HOUR_MS)) + 1)
             : 0;
         let fiveHourAdvisory = '';
+        let fiveHourAlertLevel = 'ok';
         if (fiveHourRemainingPct <= 5) {
+            fiveHourAlertLevel = 'low';
             fiveHourAdvisory = `Quota 5h chỉ còn ${fiveHourRemainingPct.toFixed(0)}% — nên đợi reset 5h rồi chạy tiếp tác vụ nặng.`;
         } else if (remainingTodayPct <= 0) {
+            fiveHourAlertLevel = 'done';
             fiveHourAdvisory = `Đã đạt đủ chỉ tiêu hôm nay. Quota 5h còn ${fiveHourRemainingPct.toFixed(0)}% có thể dùng dự phòng hoặc giữ sang ngày mai.`;
         } else {
             fiveHourAdvisory = `Quota 5h còn ${fiveHourRemainingPct.toFixed(0)}% (còn ~${num5hWindowsLeftToday} nhịp 5h trước hết ngày) — thoải mái đốt thêm ${remainingTodayPct.toFixed(1)}% quota tuần hôm nay.`;
@@ -685,6 +695,9 @@
         if (actualLine.length === 0 || nowMs - actualLine[actualLine.length - 1].t > 30000) {
             actualLine.push({ t: nowMs, y: weeklyUsedPct });
         }
+        const leadInLine = actualLine.length > 0 && actualLine[0].t > cycleStartMs + HOUR_MS
+            ? [{ t: cycleStartMs, y: 0 }, actualLine[0]]
+            : [];
 
         // Replanned line from NOW through each remaining day's end to targetEndPct
         const replannedLine = [{ t: nowMs, y: weeklyUsedPct }];
@@ -757,10 +770,14 @@
             status,
             statusLabel,
             statusDetail,
+            earlyDepletionHours,
+            num5hWindowsLeftToday,
+            fiveHourAlertLevel,
             fiveHourAdvisory,
             roadmap,
             charts: {
                 idealLine,
+                leadInLine,
                 actualLine,
                 replannedLine,
                 projectedLine,

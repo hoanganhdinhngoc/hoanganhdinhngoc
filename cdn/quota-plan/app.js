@@ -4,16 +4,20 @@
     const STORAGE_KEYS = {
         theme: 'nier-quota-theme',
         sound: 'nier-quota-sound',
+        lang: 'nier-quota-lang',
         secret: 'nier-quota-secret',
         apiOverride: 'nier-quota-api-url',
         localData: 'nier-quota-local-snapshot',
         settings: 'nier-quota-settings',
     };
 
+    const I18n = window.QuotaI18n;
+
     const state = {
         activeTab: 'google',
         range5h: '24h', // '24h' | '7d'
         mode: 'demo', // 'live' | 'local' | 'demo'
+        lang: localStorage.getItem(STORAGE_KEYS.lang) || I18n.DEFAULT_LANG,
         snapshot: null,
         history: [],
         settings: { ...window.QuotaPlanner.DEFAULT_SETTINGS },
@@ -25,6 +29,7 @@
     };
 
     const $ = (id) => document.getElementById(id);
+    const tr = (key, vars) => I18n.t(state.lang, key, vars);
 
     function playSnd(id) {
         if (!state.soundEnabled) return;
@@ -76,10 +81,10 @@
     function formatRelativeAge(isoOrMs) {
         if (!isoOrMs) return '--';
         const diffSec = Math.max(0, Math.floor((Date.now() - new Date(isoOrMs).getTime()) / 1000));
-        if (diffSec < 60) return `${diffSec}s trước`;
-        if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m trước`;
-        if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h trước`;
-        return `${Math.floor(diffSec / 86400)}d trước`;
+        if (diffSec < 60) return tr('ageSec', { n: diffSec });
+        if (diffSec < 3600) return tr('ageMin', { n: Math.floor(diffSec / 60) });
+        if (diffSec < 86400) return tr('ageHour', { n: Math.floor(diffSec / 3600) });
+        return tr('ageDay', { n: Math.floor(diffSec / 86400) });
     }
 
     function applyTheme(theme) {
@@ -94,11 +99,21 @@
         Object.values(state.charts).forEach(c => c && c.draw());
     }
 
+    function applyLanguage(lang) {
+        state.lang = lang === 'vi' ? 'vi' : 'en';
+        localStorage.setItem(STORAGE_KEYS.lang, state.lang);
+        I18n.applyStaticI18n(state.lang);
+        if (state.snapshot) renderAll();
+    }
+
     function loadSettings() {
         try {
             const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.settings) || 'null');
             if (saved && typeof saved === 'object') {
                 state.settings = { ...window.QuotaPlanner.DEFAULT_SETTINGS, ...saved };
+                if (saved.lang && !localStorage.getItem(STORAGE_KEYS.lang)) {
+                    state.lang = saved.lang === 'vi' ? 'vi' : 'en';
+                }
             }
         } catch {
             // ignore
@@ -106,6 +121,7 @@
     }
 
     function syncFormInputs() {
+        $('set-lang').value = state.lang;
         $('set-target-end').value = state.settings.targetEndPct;
         $('set-weekend-weight').value = state.settings.weekendWeight;
         $('set-active-start').value = state.settings.activeStartHour;
@@ -141,25 +157,28 @@
         const shortEl = $('live-badge-short');
         const textEl = $('live-badge-text');
         const notice = $('notice-strip');
+        const noticeLabel = $('notice-label');
 
         badge.classList.remove('is-live', 'is-demo', 'is-error');
         if (state.mode === 'live') {
             badge.classList.add('is-live');
-            shortEl.textContent = 'LIVE';
-            textEl.textContent = 'CLOUDFLARE KV';
+            shortEl.textContent = tr('badgeLiveShort');
+            textEl.textContent = tr('badgeLiveText');
             notice.classList.add('hidden');
         } else if (state.mode === 'local') {
             badge.classList.add('is-demo');
-            shortEl.textContent = 'LOCAL';
-            textEl.textContent = 'CACHE TRÌNH DUYỆT';
+            shortEl.textContent = tr('badgeLocalShort');
+            textEl.textContent = tr('badgeLocalText');
             notice.classList.remove('hidden');
-            $('notice-msg').textContent = 'Đang hiển thị dữ liệu lưu cục bộ trên trình duyệt này. Nhập Sync Secret để đồng bộ lên Cloudflare.';
+            noticeLabel.innerHTML = `<i class="fas fa-satellite-dish"></i> <span>${tr('noticeLocalLabel')}</span>`;
+            $('notice-msg').textContent = tr('noticeLocalMsg');
         } else {
             badge.classList.add('is-demo');
-            shortEl.textContent = 'DEMO';
-            textEl.textContent = 'CHƯA NỐI SYNC';
+            shortEl.textContent = tr('badgeDemoShort');
+            textEl.textContent = tr('badgeDemoText');
             notice.classList.remove('hidden');
-            $('notice-msg').innerHTML = 'Cloudflare KV chưa nhận snapshot thật từ <code>agy usage --json</code>. Bấm icon terminal để dán JSON hoặc nối cron 24/7.';
+            noticeLabel.innerHTML = `<i class="fas fa-satellite-dish"></i> <span>${tr('noticeDemoLabel')}</span>`;
+            $('notice-msg').textContent = tr('noticeDemoMsg');
         }
     }
 
@@ -167,6 +186,58 @@
         if (remainingPct <= 10) return 'fill-red';
         if (remainingPct <= 25) return 'fill-amber';
         return 'fill-green';
+    }
+
+    function getLocalizedVerdict(plan) {
+        const end = Math.min(100, plan.projectedEndUsedPct).toFixed(1);
+        const left = plan.projectedLeftoverPct.toFixed(1);
+        const burn = plan.avgDailyBurnPct.toFixed(1);
+        const req = plan.requiredAvgDailyPaceFromNow.toFixed(1);
+
+        if (plan.status === 'EXHAUSTED') {
+            return { badge: tr('verdictExhausted'), detail: tr('verdictExhaustedDetail'), sub: tr('verdictProjectedSub', { end, left }) };
+        }
+        if (plan.status === 'DEPLETION_RISK') {
+            return {
+                badge: tr('verdictDepletion'),
+                detail: tr('verdictDepletionDetail', { burn, early: (plan.earlyDepletionHours || 0).toFixed(0), req }),
+                sub: tr('verdictProjectedSub', { end, left }),
+            };
+        }
+        if (plan.status === 'WASTE_RISK') {
+            return {
+                badge: tr('verdictWaste'),
+                detail: tr('verdictWasteDetail', { burn, left, req }),
+                sub: tr('verdictProjectedSub', { end, left }),
+            };
+        }
+        return {
+            badge: tr('verdictOptimal'),
+            detail: tr('verdictOptimalDetail', { end, left }),
+            sub: tr('verdictProjectedSub', { end, left }),
+        };
+    }
+
+    function getLocalized5hAdvisory(plan) {
+        if (plan.fiveHourAlertLevel === 'low') {
+            return tr('adv5hLow', { pct: plan.fiveHourRemainingPct.toFixed(0) });
+        }
+        if (plan.fiveHourAlertLevel === 'done') {
+            return tr('adv5hDone', { pct: plan.fiveHourRemainingPct.toFixed(0) });
+        }
+        return tr('adv5hOk', {
+            pct: plan.fiveHourRemainingPct.toFixed(0),
+            wins: plan.num5hWindowsLeftToday ?? 1,
+            rem: Math.max(0, plan.remainingTodayPct).toFixed(1),
+        });
+    }
+
+    function getLocalizedBaselineSrc(src) {
+        if (src === 'history') return tr('baselineHistory');
+        if (src === 'cycle-start') return tr('baselineCycleStart');
+        if (src === 'first-today') return tr('baselineFirstToday');
+        if (src === 'manual') return tr('baselineManual');
+        return tr('baselineEstimated');
     }
 
     function renderGoogleTab(plan) {
@@ -177,7 +248,7 @@
 
         // Hero 1: Today's Plan
         $('kpi-today-target').textContent = `${plan.todayTargetPct.toFixed(1)}%`;
-        $('kpi-today-used-tag').textContent = `Đã tiêu ${plan.usedTodayPct.toFixed(1)}%`;
+        $('kpi-today-used-tag').textContent = tr('spentTag', { pct: plan.usedTodayPct.toFixed(1) });
         $('sub-target-end').textContent = `${plan.settings.targetEndPct.toFixed(1)}%`;
         $('sub-today-start').textContent = `${plan.todayStartUsedPct.toFixed(1)}%`;
 
@@ -186,25 +257,25 @@
         const heroRemCard = $('card-today-remaining');
         heroRemCard.classList.remove('accent-green', 'accent-amber', 'accent-red', 'accent-cyan');
         if (remToday <= 0) {
-            $('kpi-today-remaining').textContent = `ĐỦ (${remToday.toFixed(1)}%)`;
-            $('kpi-today-pace-tag').textContent = 'Đạt chỉ tiêu';
+            $('kpi-today-remaining').textContent = tr('doneTag', { pct: remToday.toFixed(1) });
+            $('kpi-today-pace-tag').textContent = tr('onTargetTag');
             heroRemCard.classList.add('accent-cyan');
         } else {
             $('kpi-today-remaining').textContent = `+${remToday.toFixed(1)}%`;
-            $('kpi-today-pace-tag').textContent = `${plan.requiredHourlyPaceToday.toFixed(2)}%/giờ`;
+            $('kpi-today-pace-tag').textContent = tr('pacePerHour', { rate: plan.requiredHourlyPaceToday.toFixed(2) });
             heroRemCard.classList.add(plan.status === 'DEPLETION_RISK' ? 'accent-red' : 'accent-green');
         }
 
         const midnightMs = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0).getTime();
         $('eod-countdown').textContent = `EOD ${formatDuration(midnightMs - plan.nowMs, false)}`;
-        $('sub-active-hours-left').textContent = `Còn ${plan.remainingActiveHoursToday.toFixed(1)}h hiệu lực`;
-        $('sub-5h-fit').textContent = `5h còn ${plan.fiveHourRemainingPct.toFixed(0)}%`;
+        $('sub-active-hours-left').textContent = tr('activeHoursLeft', { hrs: plan.remainingActiveHoursToday.toFixed(1) });
+        $('sub-5h-fit').textContent = tr('fiveHourFitShort', { pct: plan.fiveHourRemainingPct.toFixed(0) });
 
         // Weekly Gauge
         $('weekly-rem-pct').textContent = `${plan.weeklyRemainingPct.toFixed(1)}%`;
         $('weekly-used-pct').textContent = `${plan.weeklyUsedPct.toFixed(1)}%`;
         $('weekly-reset-clock').textContent = formatDuration(plan.remainingCycleMs, true);
-        $('weekly-reset-exact').textContent = `Reset: ${formatDateTime(plan.weeklyResetMs)}`;
+        $('weekly-reset-exact').textContent = `${tr('resetPrefix')} ${formatDateTime(plan.weeklyResetMs)}`;
         $('cycle-elapsed-pct').textContent = `${plan.cycleProgressPct.toFixed(1)}%`;
 
         const wBar = $('weekly-bar-fill');
@@ -217,8 +288,8 @@
         $('fiveh-rem-pct').textContent = `${plan.fiveHourRemainingPct.toFixed(1)}%`;
         $('fiveh-used-pct').textContent = `${plan.fiveHourUsedPct.toFixed(1)}%`;
         $('fiveh-reset-clock').textContent = formatDuration(plan.fiveHourRemainingMs, false);
-        $('fiveh-reset-exact').textContent = `Reset lúc: ${formatDateTime(plan.fiveHourResetMs)}`;
-        $('fiveh-window-note').textContent = plan.fiveHourRemainingPct <= 10 ? 'Gần chạm trần 5h' : 'Cửa sổ ổn định';
+        $('fiveh-reset-exact').textContent = `${tr('resetAtPrefix')} ${formatDateTime(plan.fiveHourResetMs)}`;
+        $('fiveh-window-note').textContent = plan.fiveHourRemainingPct <= 10 ? tr('nearFiveHourCap') : tr('stableWindow');
 
         const hBar = $('fiveh-bar-fill');
         hBar.style.width = `${plan.fiveHourUsedPct}%`;
@@ -227,54 +298,113 @@
         // Verdict Bar
         const vBar = $('verdict-bar');
         vBar.className = `col-12 section verdict-bar status-${plan.status}`;
-        $('verdict-badge').textContent = plan.statusLabel;
-        $('verdict-text').textContent = plan.statusDetail;
-        $('verdict-sub').textContent = `Dự kiến kết tuần: ${plan.projectedEndUsedPct.toFixed(1)}% (dư ${plan.projectedLeftoverPct.toFixed(1)}%)`;
+        const verdict = getLocalizedVerdict(plan);
+        $('verdict-badge').textContent = verdict.badge;
+        $('verdict-text').textContent = verdict.detail;
+        $('verdict-sub').textContent = verdict.sub;
 
         // Roadmap Table
         const remNeed = Math.max(0, plan.settings.targetEndPct - plan.weeklyUsedPct);
-        $('roadmap-total-rem').textContent = `Còn cần tiêu: ${remNeed.toFixed(1)}%`;
+        $('roadmap-total-rem').textContent = tr('roadmapLeftToSpend', { pct: remNeed.toFixed(1) });
         const tbody = $('roadmap-tbody');
         tbody.innerHTML = '';
+        const wdList = I18n.DICT[state.lang]?.weekdays || I18n.DICT.en.weekdays;
         for (const row of plan.roadmap) {
-            const tr = document.createElement('tr');
-            if (row.isToday) tr.className = 'is-today';
+            const trEl = document.createElement('tr');
+            if (row.isToday) trEl.className = 'is-today';
+            const dayName = row.dayOfWeek != null ? `${wdList[row.dayOfWeek]} ${row.ddMm}` : row.dateLabel;
             const tag = row.isToday
-                ? '<span class="day-pill">Hôm nay</span>'
-                : (row.isResetDay ? '<span class="day-pill">Ngày reset</span>' : '');
-            tr.innerHTML = `
-                <td>${row.dateLabel}${tag}</td>
-                <td>${row.weightedHours.toFixed(1)}h</td>
-                <td>+${row.plannedSpendPct.toFixed(1)}%</td>
-                <td>${row.cumulativeTargetPct.toFixed(1)}%</td>
+                ? `<span class="day-pill">${tr('pillToday')}</span>`
+                : (row.isResetDay ? `<span class="day-pill">${tr('pillReset')}</span>` : '');
+            trEl.innerHTML = `
+                <td>${dayName}${tag}</td>
+                <td class="num-col">${row.weightedHours.toFixed(1)}h</td>
+                <td class="num-col">+${row.plannedSpendPct.toFixed(1)}%</td>
+                <td class="num-col">${row.cumulativeTargetPct.toFixed(1)}%</td>
             `;
-            tbody.appendChild(tr);
+            tbody.appendChild(trEl);
         }
 
         // Telemetry grid
+        const unitDay = state.lang === 'vi' ? 'ngày' : 'day';
+        const unitHr = state.lang === 'vi' ? 'giờ' : 'hr';
         $('tele-plan-badge').textContent = state.snapshot?.plan || 'Google AI Pro';
-        $('tele-avg-daily').textContent = `${plan.avgDailyBurnPct.toFixed(1)}%/ngày`;
-        $('tele-avg-hourly').textContent = `${plan.avgHourlyBurnPct.toFixed(2)}%/h · 24h: ${plan.recent24hDailyBurnPct !== null ? plan.recent24hDailyBurnPct.toFixed(1) + '%/ngày' : '--'}`;
-        $('tele-req-daily').textContent = `${plan.requiredAvgDailyPaceFromNow.toFixed(1)}%/ngày`;
-        $('tele-req-hourly').textContent = `Hôm nay: ${plan.requiredHourlyPaceToday.toFixed(2)}%/giờ`;
+        $('tele-avg-daily').textContent = `${plan.avgDailyBurnPct.toFixed(1)}%/${unitDay}`;
+        const recStr = plan.recent24hDailyBurnPct !== null ? `${plan.recent24hDailyBurnPct.toFixed(1)}%/${unitDay}` : '--';
+        $('tele-avg-hourly').textContent = tr('teleAvgHourlySub', { hourly: plan.avgHourlyBurnPct.toFixed(2), recent: recStr });
+        $('tele-req-daily').textContent = `${plan.requiredAvgDailyPaceFromNow.toFixed(1)}%/${unitDay}`;
+        $('tele-req-hourly').textContent = tr('teleReqTodaySub', { hourly: plan.requiredHourlyPaceToday.toFixed(2) });
         $('tele-proj-end').textContent = `${plan.projectedEndUsedPct.toFixed(1)}%`;
         $('tele-proj-waste').textContent = plan.projectedDepletionAt
-            ? `Cạn 100% lúc ${formatDateTime(plan.projectedDepletionAt)}`
-            : `Dư dự kiến: ${plan.projectedLeftoverPct.toFixed(1)}%`;
+            ? tr('teleProjDepleteSub', { dt: formatDateTime(plan.projectedDepletionAt) })
+            : tr('teleProjWasteSub', { left: plan.projectedLeftoverPct.toFixed(1) });
         $('tele-cycle-dates').textContent = `${formatDateTime(plan.cycleStartMs)} → ${formatDateTime(plan.weeklyResetMs)}`;
         $('tele-models-list').textContent = (state.snapshot?.google?.models || ['Gemini 4 Neon', 'Gemini 4 Carbon', 'Gemini 4 Hydrogen']).join(' · ');
-        $('tele-5h-status').textContent = `${plan.fiveHourRemainingPct.toFixed(0)}% còn (${formatDuration(plan.fiveHourRemainingMs, false)})`;
-        $('tele-5h-advice').textContent = plan.fiveHourAdvisory;
-        $('tele-rem-hours').textContent = `${plan.remainingCycleHours.toFixed(1)} giờ`;
-        $('tele-elapsed-hours').textContent = `Đã trôi qua: ${plan.elapsedCycleHours.toFixed(1)} giờ`;
+        $('tele-5h-status').textContent = tr('teleFiveHourVal', {
+            pct: plan.fiveHourRemainingPct.toFixed(0),
+            clock: formatDuration(plan.fiveHourRemainingMs, false),
+        });
+        $('tele-5h-advice').textContent = getLocalized5hAdvisory(plan);
+        $('tele-rem-hours').textContent = `${plan.remainingCycleHours.toFixed(1)} ${unitHr}`;
+        $('tele-elapsed-hours').textContent = tr('teleElapsedSub', { hrs: plan.elapsedCycleHours.toFixed(1) });
         $('tele-source').textContent = state.snapshot?.source || '--';
-        $('tele-history-count').textContent = `${state.history.length} điểm · ${formatRelativeAge(state.snapshot?.timestamp)}`;
+        $('tele-history-count').textContent = tr('teleHistorySub', {
+            count: state.history.length,
+            age: formatRelativeAge(state.snapshot?.timestamp),
+        });
         const overages = state.snapshot?.credits?.overagesEnabled;
-        $('tele-credits').textContent = overages === true ? 'BẬT' : (overages === false ? 'TẮT' : 'Không rõ');
-        $('tele-baseline-src').textContent = `Mốc đầu ngày: ${plan.todayStartUsedPct.toFixed(1)}% (${plan.todayBaselineSource})`;
+        $('tele-credits').textContent = overages === true ? tr('creditsOn') : (overages === false ? tr('creditsOff') : tr('creditsUnknown'));
+        $('tele-baseline-src').textContent = tr('teleBaselineSub', {
+            pct: plan.todayStartUsedPct.toFixed(1),
+            src: getLocalizedBaselineSrc(plan.todayBaselineSource),
+        });
 
         // Render Chart 1: Weekly Trajectory
         if (state.charts.weekly) {
+            const series = [
+                {
+                    label: tr('legendIdeal'),
+                    points: plan.charts.idealLine,
+                    color: 'rgba(100, 98, 86, 0.7)',
+                    dash: [4, 4],
+                    width: 1.5,
+                    showEndDot: false,
+                },
+                {
+                    label: tr('legendProjected'),
+                    points: plan.charts.projectedLine,
+                    color: '#B88A2D',
+                    dash: [2, 3],
+                    width: 1.8,
+                },
+                {
+                    label: tr('legendReplanned'),
+                    points: plan.charts.replannedLine,
+                    color: '#2B8C84',
+                    dash: [6, 3],
+                    width: 2.2,
+                },
+            ];
+
+            if (plan.charts.leadInLine && plan.charts.leadInLine.length === 2) {
+                series.push({
+                    label: tr('legendLeadIn'),
+                    points: plan.charts.leadInLine,
+                    color: 'rgba(75, 67, 64, 0.35)',
+                    dash: [2, 4],
+                    width: 1.4,
+                    showEndDot: false,
+                });
+            }
+
+            series.push({
+                label: tr('legendActual'),
+                points: plan.charts.actualLine,
+                color: document.documentElement.getAttribute('data-theme') === 'dark' ? '#d3cebb' : '#4b4340',
+                fill: document.documentElement.getAttribute('data-theme') === 'dark' ? 'rgba(211,206,187,0.12)' : 'rgba(75,67,64,0.14)',
+                width: 2.6,
+            });
+
             state.charts.weekly.setData({
                 xMin: plan.cycleStartMs,
                 xMax: plan.weeklyResetMs,
@@ -282,37 +412,8 @@
                 yMax: 100,
                 nowMs: plan.nowMs,
                 targetBand: [95, 100],
-                series: [
-                    {
-                        label: 'Lý tưởng',
-                        points: plan.charts.idealLine,
-                        color: 'rgba(100, 98, 86, 0.7)',
-                        dash: [4, 4],
-                        width: 1.5,
-                        showEndDot: false,
-                    },
-                    {
-                        label: 'Dự phóng pace',
-                        points: plan.charts.projectedLine,
-                        color: '#B88A2D',
-                        dash: [2, 3],
-                        width: 1.8,
-                    },
-                    {
-                        label: 'Kế hoạch từ now',
-                        points: plan.charts.replannedLine,
-                        color: '#2B8C84',
-                        dash: [6, 3],
-                        width: 2.2,
-                    },
-                    {
-                        label: 'Thực tế',
-                        points: plan.charts.actualLine,
-                        color: document.documentElement.getAttribute('data-theme') === 'dark' ? '#d3cebb' : '#4b4340',
-                        fill: document.documentElement.getAttribute('data-theme') === 'dark' ? 'rgba(211,206,187,0.12)' : 'rgba(75,67,64,0.14)',
-                        width: 2.6,
-                    },
-                ],
+                emptyText: tr('chartEmpty'),
+                series,
             });
         }
 
@@ -337,16 +438,17 @@
                 yMin: 0,
                 yMax: 100,
                 nowMs: plan.nowMs,
+                emptyText: tr('chartEmpty'),
                 series: [
                     {
-                        label: 'Tuần %',
+                        label: tr('legendWeeklyCum'),
                         points: ptsWk,
                         color: '#4E7A45',
                         dash: [4, 3],
                         width: 1.6,
                     },
                     {
-                        label: '5h %',
+                        label: tr('legend5hUsed'),
                         points: pts5h,
                         color: '#B83A2D',
                         fill: 'rgba(184, 58, 45, 0.14)',
@@ -359,7 +461,7 @@
 
     function renderOthersTab(nowMs) {
         const snap = state.snapshot;
-        $('others-sync-time').textContent = `Cập nhật: ${formatDateTime(snap?.timestamp)} (${formatRelativeAge(snap?.timestamp)})`;
+        $('others-sync-time').textContent = `${tr('updatedPrefix')} ${formatDateTime(snap?.timestamp)} (${formatRelativeAge(snap?.timestamp)})`;
         const grid = $('others-cards');
         grid.innerHTML = '';
 
@@ -367,14 +469,14 @@
         if (others.length === 0) {
             grid.innerHTML = `
                 <div class="section" style="padding:18px;">
-                    <strong>Chưa có dữ liệu model ngoài Google.</strong>
-                    <p style="margin-top:6px; color:var(--ink-soft);">Khi <code>agy usage --json</code> có dữ liệu Claude hoặc GPT Astra, số liệu sẽ tự động hiển thị tại đây.</p>
+                    <strong>${tr('othersEmptyTitle')}</strong>
+                    <p style="margin-top:6px; color:var(--ink-soft);">${tr('othersEmptyBody')}</p>
                 </div>
             `;
         } else {
             for (const model of others) {
                 const card = document.createElement('article');
-                card.className = 'section';
+                card.className = 'section partner-card';
                 const w = model.weekly || {};
                 const h = model.fiveHour || {};
                 const wRem = w.remainingPct != null ? `${w.remainingPct.toFixed(1)}%` : '--';
@@ -393,35 +495,35 @@
                     <div class="partner-card-body">
                         <div class="partner-bucket">
                             <div class="partner-bucket-head">
-                                <strong>QUOTA TUẦN</strong>
-                                <span class="mono">Reset: ${wResetMs !== null ? formatDuration(wResetMs, true) : '--'}</span>
+                                <strong>${tr('partnerWeekly')}</strong>
+                                <span class="mono">${tr('partnerResetIn', { clock: wResetMs !== null ? formatDuration(wResetMs, true) : '--' })}</span>
                             </div>
                             <div class="quota-top-nums">
-                                <div><span class="quota-pct-big">${wRem}</span><span class="quota-pct-label">Còn</span></div>
-                                <div class="quota-used-side">Đã tiêu: <strong>${wUsed}</strong></div>
+                                <div class="quota-left-metric"><span class="quota-pct-big">${wRem}</span><span class="quota-pct-label">${tr('partnerLeftLabel')}</span></div>
+                                <div class="quota-used-side">${tr('usedLabel')} <strong>${wUsed}</strong></div>
                             </div>
                             <div class="nier-bar-wrap">
                                 <div class="nier-bar-fill ${getBarColorClass(w.remainingPct ?? 100)}" style="width: ${w.usedPct ?? 0}%"></div>
                             </div>
                             <div class="quota-meta-row">
-                                <span>Mốc reset: ${formatDateTime(w.resetAt)}</span>
+                                <span>${tr('partnerResetAt', { dt: formatDateTime(w.resetAt) })}</span>
                             </div>
                         </div>
 
                         <div class="partner-bucket">
                             <div class="partner-bucket-head">
-                                <strong>QUOTA 5 GIỜ</strong>
-                                <span class="mono">Reset: ${hResetMs !== null ? formatDuration(hResetMs, false) : '--'}</span>
+                                <strong>${tr('partnerFiveHour')}</strong>
+                                <span class="mono">${tr('partnerResetIn', { clock: hResetMs !== null ? formatDuration(hResetMs, false) : '--' })}</span>
                             </div>
                             <div class="quota-top-nums">
-                                <div><span class="quota-pct-big">${hRem}</span><span class="quota-pct-label">Còn</span></div>
-                                <div class="quota-used-side">Đã tiêu: <strong>${hUsed}</strong></div>
+                                <div class="quota-left-metric"><span class="quota-pct-big">${hRem}</span><span class="quota-pct-label">${tr('partnerLeftLabel')}</span></div>
+                                <div class="quota-used-side">${tr('usedLabel')} <strong>${hUsed}</strong></div>
                             </div>
                             <div class="nier-bar-wrap">
                                 <div class="nier-bar-fill ${getBarColorClass(h.remainingPct ?? 100)}" style="width: ${h.usedPct ?? 0}%"></div>
                             </div>
                             <div class="quota-meta-row">
-                                <span>Mốc reset: ${formatDateTime(h.resetAt)}</span>
+                                <span>${tr('partnerResetAt', { dt: formatDateTime(h.resetAt) })}</span>
                             </div>
                         </div>
                     </div>
@@ -454,7 +556,7 @@
 
                 const item = document.createElement('span');
                 item.className = 'legend-item';
-                item.innerHTML = `<span class="legend-swatch" style="background:${color}"></span> ${m.label} (Tuần %)`;
+                item.innerHTML = `<span class="legend-swatch" style="background:${color}"></span> ${m.label} ${tr('othersChartLegendSuffix')}`;
                 legendEl.appendChild(item);
             });
 
@@ -462,6 +564,7 @@
                 yMin: 0,
                 yMax: 100,
                 nowMs,
+                emptyText: tr('chartEmpty'),
                 series,
             });
         }
@@ -472,7 +575,7 @@
         const nowMs = Date.now();
         updateStatusBadge();
         $('sync-age').textContent = state.snapshot.timestamp
-            ? `Sync ${formatRelativeAge(state.snapshot.timestamp)}`
+            ? `${tr('syncAgePrefix')} ${formatRelativeAge(state.snapshot.timestamp)}`
             : '--';
 
         const plan = window.QuotaPlanner.computeGooglePlan(
@@ -498,6 +601,9 @@
                 if (data.settings) {
                     state.settings = { ...state.settings, ...data.settings };
                     localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(state.settings));
+                    if (data.settings.lang && !localStorage.getItem(STORAGE_KEYS.lang)) {
+                        applyLanguage(data.settings.lang);
+                    }
                     syncFormInputs();
                 }
                 state.lastFetchedAt = Date.now();
@@ -559,7 +665,7 @@
     async function pushSnapshotToCloudflare(payload) {
         const secret = ($('input-sync-secret').value || localStorage.getItem(STORAGE_KEYS.secret) || '').trim();
         if (!secret) {
-            throw new Error('Vui lòng nhập QUOTA_SYNC_SECRET trước khi đẩy lên Cloudflare.');
+            throw new Error(tr('msgNeedSecret'));
         }
         localStorage.setItem(STORAGE_KEYS.secret, secret);
 
@@ -684,6 +790,11 @@
             $('modal-settings').classList.remove('hidden');
         });
 
+        // Instant language preview on change in Settings dropdown
+        $('set-lang').addEventListener('change', (e) => {
+            applyLanguage(e.target.value);
+        });
+
         document.querySelectorAll('[data-close]').forEach(btn => {
             btn.addEventListener('click', () => {
                 playSnd('click-sound');
@@ -729,7 +840,7 @@
             try {
                 const parsed = window.QuotaPlanner.parseAgyInput($('input-agy-raw').value, Date.now());
                 saveLocalSnapshot(parsed);
-                showModalMsg('sync-modal-msg', 'Đã phân tích và hiển thị dữ liệu trên trình duyệt này.');
+                showModalMsg('sync-modal-msg', tr('msgLocalApplied'));
             } catch (err) {
                 showModalMsg('sync-modal-msg', err.message, true);
             }
@@ -738,10 +849,10 @@
         $('btn-push-raw-cloud').addEventListener('click', async () => {
             try {
                 const rawText = $('input-agy-raw').value.trim();
-                if (!rawText) throw new Error('Vui lòng dán JSON hoặc output từ `agy usage` trước.');
+                if (!rawText) throw new Error(tr('msgEmptyRaw'));
                 const parsed = window.QuotaPlanner.parseAgyInput(rawText, Date.now());
                 await pushSnapshotToCloudflare(parsed);
-                showModalMsg('sync-modal-msg', 'Đã đẩy dữ liệu lên Cloudflare KV thành công!');
+                showModalMsg('sync-modal-msg', tr('msgCloudPushed'));
             } catch (err) {
                 showModalMsg('sync-modal-msg', err.message, true);
             }
@@ -752,7 +863,7 @@
             try {
                 const snap = window.QuotaPlanner.parseAgyInput(buildManualSnapshot(), Date.now());
                 saveLocalSnapshot(snap);
-                showModalMsg('sync-modal-msg', 'Đã lưu số liệu thủ công trên máy này.');
+                showModalMsg('sync-modal-msg', tr('msgManualLocal'));
             } catch (err) {
                 showModalMsg('sync-modal-msg', err.message, true);
             }
@@ -762,7 +873,7 @@
             try {
                 const snap = window.QuotaPlanner.parseAgyInput(buildManualSnapshot(), Date.now());
                 await pushSnapshotToCloudflare(snap);
-                showModalMsg('sync-modal-msg', 'Đã đồng bộ số liệu thủ công lên Cloudflare KV!');
+                showModalMsg('sync-modal-msg', tr('msgManualCloud'));
             } catch (err) {
                 showModalMsg('sync-modal-msg', err.message, true);
             }
@@ -770,15 +881,18 @@
 
         // Settings save
         $('btn-save-settings').addEventListener('click', async () => {
+            const chosenLang = $('set-lang').value === 'vi' ? 'vi' : 'en';
             const next = {
                 targetEndPct: Math.min(100, Math.max(95, Number($('set-target-end').value) || 97.5)),
                 weekendWeight: Math.min(2, Math.max(0.1, Number($('set-weekend-weight').value) || 1)),
                 activeStartHour: Math.min(23, Math.max(0, Math.floor(Number($('set-active-start').value) || 0))),
                 activeEndHour: Math.min(24, Math.max(1, Math.floor(Number($('set-active-end').value) || 24))),
                 pollIntervalSec: Number($('set-poll-sec').value) || 0,
+                lang: chosenLang,
             };
             state.settings = next;
             localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(next));
+            applyLanguage(chosenLang);
 
             state.soundEnabled = $('set-sound-enabled').value === '1';
             localStorage.setItem(STORAGE_KEYS.sound, state.soundEnabled ? '1' : '0');
@@ -794,19 +908,19 @@
             if (secret) {
                 try {
                     await pushSnapshotToCloudflare({ action: 'update_settings', settings: next });
-                    showModalMsg('settings-modal-msg', 'Đã lưu cấu hình lên cả trình duyệt và Cloudflare KV!');
+                    showModalMsg('settings-modal-msg', tr('msgSettingsCloud'));
                     return;
                 } catch {
                     // fall back to local message
                 }
             }
-            showModalMsg('settings-modal-msg', 'Đã lưu cấu hình trên trình duyệt này.');
+            showModalMsg('settings-modal-msg', tr('msgSettingsLocal'));
         });
 
         $('btn-reset-demo').addEventListener('click', () => {
             localStorage.removeItem(STORAGE_KEYS.localData);
             fetchFromCloudflare();
-            showModalMsg('settings-modal-msg', 'Đã xóa cache cục bộ và tải lại dữ liệu.');
+            showModalMsg('settings-modal-msg', tr('msgCacheCleared'));
         });
 
         document.addEventListener('visibilitychange', () => {
@@ -820,6 +934,7 @@
         const savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || 'light';
         applyTheme(savedTheme);
         loadSettings();
+        I18n.applyStaticI18n(state.lang);
 
         state.charts.weekly = new window.NieRLineChart($('chart-weekly'));
         state.charts.fiveHour = new window.NieRLineChart($('chart-5h'));
