@@ -73,7 +73,7 @@ html {
 
 body {
   min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 100lvh;
   font-family: var(--font);
   background-color: var(--nier-beige);
   background-image:
@@ -84,6 +84,7 @@ body {
   font-size: 13px;
   line-height: 1.45;
   overflow-x: hidden;
+  overflow-x: clip;
   text-shadow: 0 0 0.5px rgba(75, 67, 64, 0.25);
   transition: background-color 0.25s, color 0.25s;
 }
@@ -109,6 +110,10 @@ button, input, select, textarea {
   pointer-events: none;
   z-index: 9999;
   transform: translate3d(0, 0, 0);
+  -webkit-transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform;
 }
 
 .crt-scanlines {
@@ -145,7 +150,7 @@ button, input, select, textarea {
 .coreSystem {
   width: 100%;
   min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 100lvh;
   max-width: 1380px;
   margin: 0 auto;
   padding: 14px 18px 34px;
@@ -157,10 +162,13 @@ button, input, select, textarea {
   box-shadow: 2px 2px 1px var(--shadow-color);
   border: 1px solid var(--ink-faint);
   color: var(--nier-dark);
+  min-width: 0;
+  overflow: hidden;
 }
 
 .sectionTitle {
   min-height: 32px;
+  min-width: 0;
   padding: 7px 12px;
   color: var(--nier-text-light);
   background: var(--nier-header);
@@ -176,8 +184,14 @@ button, input, select, textarea {
 }
 
 .sectionTitle > span:first-child {
+  min-width: 0;
+  flex: 1 1 auto;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.sectionTitle > :last-child {
+  flex-shrink: 0;
 }
 
 [data-theme="dark"] .sectionTitle {
@@ -397,6 +411,8 @@ button, input, select, textarea {
   flex-direction: column;
   justify-content: space-between;
   gap: 5px;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .hero-card.accent-cyan { border-left-color: var(--brilliant-cyan); }
@@ -471,6 +487,8 @@ button, input, select, textarea {
 .quota-card {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .quota-body {
@@ -601,6 +619,8 @@ button, input, select, textarea {
   gap: 12px;
   padding: 9px 13px;
   border-left: 5px solid var(--best-green);
+  min-width: 0;
+  overflow: hidden;
 }
 
 .verdict-bar.status-OPTIMAL { border-left-color: var(--best-green); }
@@ -794,6 +814,10 @@ button, input, select, textarea {
   flex-direction: column;
   justify-content: space-between;
   gap: 3px;
+  min-width: 0;
+  overflow: hidden;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .tele-label {
@@ -829,7 +853,7 @@ button, input, select, textarea {
 
 .others-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 12px;
   align-items: stretch;
 }
@@ -837,6 +861,8 @@ button, input, select, textarea {
 .partner-card {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .partner-card-body {
@@ -1025,8 +1051,23 @@ button, input, select, textarea {
 }
 
 @media (max-width: 767px) {
+  .crt-scanlines {
+    top: -60px;
+    bottom: auto;
+    height: calc(100vh + 220px);
+    height: calc(100lvh + env(safe-area-inset-bottom, 0px) + 220px);
+  }
+
+  .crt-vignette {
+    top: calc(-1 * env(safe-area-inset-top, 0px));
+    bottom: auto;
+    height: calc(100vh + 48px);
+    height: calc(100lvh + max(env(safe-area-inset-bottom, 0px), 48px) + env(safe-area-inset-top, 0px));
+  }
+
   .coreSystem {
-    padding: 6px 8px 22px;
+    min-height: calc(100lvh + env(safe-area-inset-bottom, 0px));
+    padding: 6px 8px calc(22px + env(safe-area-inset-bottom, 0px));
   }
 
   .topbar {
@@ -1127,15 +1168,30 @@ button, input, select, textarea {
     font-size: 8.5px;
     letter-spacing: 0.1px;
     gap: 4px;
+    min-width: 0;
+  }
+
+  .kpi-kicker > span:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .kpi-kicker > span:last-child {
+    flex-shrink: 0;
+    font-size: 8px;
   }
 
   .kpi-main-row {
+    flex-wrap: wrap;
+    align-items: baseline;
     min-height: 28px;
-    gap: 4px;
+    row-gap: 3px;
+    column-gap: 4px;
   }
 
   .kpi-value {
-    font-size: 20px;
+    font-size: clamp(16px, 4.8vw, 20px);
   }
 
   .kpi-tag {
@@ -1145,7 +1201,10 @@ button, input, select, textarea {
 
   .kpi-sub {
     font-size: 9px;
-    gap: 2px 6px;
+    flex-wrap: wrap;
+    row-gap: 2px;
+    column-gap: 6px;
+    overflow-wrap: anywhere;
   }
 
   .sectionTitle {
@@ -1160,8 +1219,9 @@ button, input, select, textarea {
   }
 
   .quota-top-nums {
+    flex-wrap: wrap;
     align-items: flex-start;
-    gap: 4px;
+    gap: 2px 4px;
   }
 
   .quota-left-metric {
@@ -1171,7 +1231,7 @@ button, input, select, textarea {
   }
 
   .quota-pct-big {
-    font-size: 18px;
+    font-size: clamp(16px, 4.6vw, 18px);
   }
 
   .quota-pct-label {
@@ -1187,8 +1247,17 @@ button, input, select, textarea {
   }
 
   .quota-meta-row {
+    flex-wrap: wrap;
+    white-space: normal;
+    line-height: 1.25;
     font-size: 8.8px;
-    gap: 4px;
+    row-gap: 2px;
+    column-gap: 6px;
+  }
+
+  .quota-meta-row > span {
+    overflow: visible;
+    text-overflow: clip;
   }
 
   .verdict-bar {
@@ -1198,13 +1267,26 @@ button, input, select, textarea {
     align-items: flex-start;
   }
 
+  .verdict-left {
+    flex-wrap: wrap;
+    gap: 5px 8px;
+    width: 100%;
+  }
+
   .verdict-text {
     font-size: 10.5px;
     line-height: 1.3;
+    word-break: break-word;
+    overflow-wrap: anywhere;
   }
 
   .verdict-sub {
     display: none;
+  }
+
+  .partner-bucket-head {
+    flex-wrap: wrap;
+    gap: 2px 6px;
   }
 
   .chart-box {
@@ -1227,10 +1309,15 @@ button, input, select, textarea {
     min-height: 165px;
   }
 
-  .nier-table th,
+  .nier-table th {
+    padding: 5px 4px;
+    font-size: 8.5px;
+    letter-spacing: 0.2px;
+  }
+
   .nier-table td {
-    padding: 5px 6px;
-    font-size: 9.5px;
+    padding: 5px 4px;
+    font-size: 9px;
   }
 
   .day-pill {
@@ -1245,7 +1332,16 @@ button, input, select, textarea {
   }
 
   .tele-val {
-    font-size: 12px;
+    font-size: 11px;
+    line-height: 1.3;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .tele-sub {
+    font-size: 9.5px;
+    line-height: 1.3;
+    word-break: break-word;
   }
 
   .form-grid-2 {
