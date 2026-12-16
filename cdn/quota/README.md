@@ -2,7 +2,7 @@
 
 Dashboard theo dõi quota **Google Antigravity Pro** theo thời gian thực với giao diện NieR, tự động tính kế hoạch tiêu thụ hàng ngày/tuần để **không cạn quota giữa chừng** và **không để thừa > 5% khi reset tuần**.
 
-- **Dashboard:** `https://hoanganhdinhngoc.io.vn/cdn/quota-plan/`
+- **Dashboard:** `https://hoanganhdinhngoc.io.vn/cdn/quota/`
 - **API Cloudflare KV:** `https://hoanganhdinhngoc.io.vn/api/quota`
 
 ---
@@ -28,7 +28,7 @@ chmod 600 ~/.quota-sync.env
 
 ### Bước 3: Tải script & đặt cron mỗi 5 phút
 ```bash
-curl -fsSL https://hoanganhdinhngoc.io.vn/cdn/quota-plan/collectors/sync-quota.sh -o ~/sync-quota.sh
+curl -fsSL https://hoanganhdinhngoc.io.vn/cdn/quota/collectors/sync-quota.sh -o ~/sync-quota.sh
 chmod +x ~/sync-quota.sh
 ~/sync-quota.sh   # Chạy thử 1 lần để kiểm tra OK
 
