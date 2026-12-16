@@ -11,8 +11,8 @@
 
     const DICT = {
         en: {
-            pageTitle: 'NieR || Antigravity Pro Quota Plan',
-            brandTitle: 'QUOTA // PLAN',
+            pageTitle: 'CDN || Antigravity Quota Tracker',
+            brandTitle: 'ANTIGRAVITY QUOTA TRACKER',
             badgeLiveShort: 'LIVE',
             badgeLiveText: 'CLOUDFLARE KV',
             badgeLocalShort: 'LOCAL',
@@ -197,8 +197,8 @@
             msgCacheCleared: 'Cleared local cache and reloaded data.',
         },
         vi: {
-            pageTitle: 'NieR || Kế hoạch Quota Antigravity Pro',
-            brandTitle: 'QUOTA // PLAN',
+            pageTitle: 'CDN || Antigravity Quota Tracker',
+            brandTitle: 'ANTIGRAVITY QUOTA TRACKER',
             badgeLiveShort: 'LIVE',
             badgeLiveText: 'CLOUDFLARE KV',
             badgeLocalShort: 'LOCAL',

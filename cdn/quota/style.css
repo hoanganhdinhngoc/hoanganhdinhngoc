@@ -258,6 +258,7 @@ button, input, select, textarea {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
 .brand-square {
@@ -1032,7 +1033,8 @@ button, input, select, textarea {
   .topbar-left {
     order: 1;
     flex: 1 1 auto;
-    gap: 6px;
+    min-width: 0;
+    gap: 5px;
   }
 
   .topbar-actions {
@@ -1050,8 +1052,10 @@ button, input, select, textarea {
   }
 
   .brand-title {
-    font-size: 12px;
-    letter-spacing: 0.7px;
+    font-size: 9.5px;
+    letter-spacing: 0.35px;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .brand-square {

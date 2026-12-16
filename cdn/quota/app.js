@@ -25,7 +25,7 @@
         pollTimer: null,
         tickTimer: null,
         charts: {},
-        soundEnabled: localStorage.getItem(STORAGE_KEYS.sound) === '1',
+        soundEnabled: localStorage.getItem(STORAGE_KEYS.sound) !== '0',
     };
 
     const $ = (id) => document.getElementById(id);
@@ -743,7 +743,6 @@
 
     function switchTab(tabName) {
         state.activeTab = tabName;
-        playSnd('click-sound');
         document.querySelectorAll('.tab-btn').forEach(b => {
             b.classList.toggle('active', b.dataset.tab === tabName);
         });
@@ -754,20 +753,42 @@
         });
     }
 
+    function wireButtonSounds() {
+        const openSoundIds = new Set([
+            'btn-open-sync',
+            'btn-notice-sync',
+            'btn-open-settings',
+            'btn-push-raw-cloud',
+            'btn-push-manual-cloud',
+            'btn-save-settings',
+        ]);
+        const selector = '.themebutton, .chart-mini-btn, .popupClose';
+        document.querySelectorAll(selector).forEach((btn) => {
+            if (btn.dataset.sfxWired === '1') return;
+            btn.dataset.sfxWired = '1';
+            btn.addEventListener('mouseenter', () => {
+                if (!btn.disabled) playSnd('hover-sound');
+            });
+            btn.addEventListener('click', () => {
+                if (btn.disabled) return;
+                playSnd(openSoundIds.has(btn.id) ? 'open-link-sound' : 'click-sound');
+            });
+        });
+    }
+
     function initEvents() {
+        wireButtonSounds();
+
         document.querySelectorAll('.tab-btn').forEach(btn => {
             btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-            btn.addEventListener('mouseenter', () => playSnd('hover-sound'));
         });
 
         $('btn-toggle-theme').addEventListener('click', () => {
-            playSnd('click-sound');
             const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
             applyTheme(isDark ? 'light' : 'dark');
         });
 
         $('btn-refresh').addEventListener('click', async () => {
-            playSnd('click-sound');
             const icon = $('btn-refresh').querySelector('i');
             icon.classList.add('fa-spin');
             await fetchFromCloudflare();
@@ -775,7 +796,6 @@
         });
 
         $('btn-open-sync').addEventListener('click', () => {
-            playSnd('open-link-sound');
             syncFormInputs();
             populateManualFormFromSnapshot();
             $('sync-modal-msg').classList.add('hidden');
@@ -784,7 +804,6 @@
         $('btn-notice-sync').addEventListener('click', () => $('btn-open-sync').click());
 
         $('btn-open-settings').addEventListener('click', () => {
-            playSnd('open-link-sound');
             syncFormInputs();
             $('settings-modal-msg').classList.add('hidden');
             $('modal-settings').classList.remove('hidden');
@@ -797,7 +816,6 @@
 
         document.querySelectorAll('[data-close]').forEach(btn => {
             btn.addEventListener('click', () => {
-                playSnd('click-sound');
                 $(btn.dataset.close).classList.add('hidden');
             });
         });
@@ -811,7 +829,6 @@
         // Sync subtabs
         document.querySelectorAll('[data-sync-pane]').forEach(btn => {
             btn.addEventListener('click', () => {
-                playSnd('click-sound');
                 document.querySelectorAll('[data-sync-pane]').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 document.querySelectorAll('.sync-pane').forEach(p => p.classList.add('hidden'));
@@ -821,14 +838,12 @@
 
         // 5h chart toggle
         $('btn-5h-24').addEventListener('click', () => {
-            playSnd('click-sound');
             state.range5h = '24h';
             $('btn-5h-24').classList.add('active');
             $('btn-5h-7d').classList.remove('active');
             renderAll();
         });
         $('btn-5h-7d').addEventListener('click', () => {
-            playSnd('click-sound');
             state.range5h = '7d';
             $('btn-5h-7d').classList.add('active');
             $('btn-5h-24').classList.remove('active');
