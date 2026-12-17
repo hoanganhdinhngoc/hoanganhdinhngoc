@@ -99,10 +99,125 @@
         Object.values(state.charts).forEach(c => c && c.draw());
     }
 
+    function closeAllCustomSelects() {
+        document.querySelectorAll('.nier-select-menu').forEach((m) => {
+            m.classList.add('hidden');
+            m.classList.remove('open-up');
+        });
+        document.querySelectorAll('.nier-select-trigger').forEach((t) => {
+            t.classList.remove('open');
+            t.setAttribute('aria-expanded', 'false');
+        });
+    }
+
+    function syncCustomSelect(selectEl) {
+        if (!selectEl || !selectEl.parentNode) return;
+        let wrap = selectEl.parentNode;
+        if (!wrap || !wrap.classList.contains('nier-select-wrap')) {
+            wrap = document.createElement('div');
+            wrap.className = 'nier-select-wrap' + (selectEl.classList.contains('mono') ? ' mono-select' : '');
+            selectEl.parentNode.insertBefore(wrap, selectEl);
+            wrap.appendChild(selectEl);
+            selectEl.classList.add('nier-select-native');
+        }
+
+        let trigger = wrap._trigger;
+        let menu = wrap._menu;
+        if (!trigger) {
+            trigger = document.createElement('button');
+            trigger.type = 'button';
+            trigger.className = 'nier-select-trigger';
+            trigger.setAttribute('aria-haspopup', 'listbox');
+            trigger.setAttribute('aria-expanded', 'false');
+
+            menu = document.createElement('div');
+            menu.className = 'nier-select-menu hidden';
+            menu.setAttribute('role', 'listbox');
+
+            wrap.appendChild(trigger);
+            wrap.appendChild(menu);
+            wrap._trigger = trigger;
+            wrap._menu = menu;
+
+            trigger.addEventListener('mouseenter', () => playSnd('hover-sound'));
+            trigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const wasOpen = !menu.classList.contains('hidden');
+                closeAllCustomSelects();
+                if (!wasOpen) {
+                    const tRect = trigger.getBoundingClientRect();
+                    const container = trigger.closest('.popupBody');
+                    const cRect = container ? container.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+                    const spaceBelow = Math.min(window.innerHeight, cRect.bottom) - tRect.bottom;
+                    const spaceAbove = tRect.top - Math.max(0, cRect.top);
+                    if (spaceBelow < 180 && spaceAbove > spaceBelow) {
+                        menu.classList.add('open-up');
+                    } else {
+                        menu.classList.remove('open-up');
+                    }
+                    menu.classList.remove('hidden');
+                    trigger.classList.add('open');
+                    trigger.setAttribute('aria-expanded', 'true');
+                }
+                playSnd('click-sound');
+            });
+        }
+
+        if (!syncCustomSelect._docBound) {
+            syncCustomSelect._docBound = true;
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.nier-select-wrap')) {
+                    closeAllCustomSelects();
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeAllCustomSelects();
+                }
+            });
+        }
+
+        const opts = Array.from(selectEl.options);
+        const selectedOpt = opts[selectEl.selectedIndex] || opts[0];
+        trigger.innerHTML = '';
+        const textSpan = document.createElement('span');
+        textSpan.textContent = selectedOpt ? selectedOpt.textContent : '';
+        const chevron = document.createElement('i');
+        chevron.className = 'fas fa-chevron-down';
+        chevron.setAttribute('aria-hidden', 'true');
+        trigger.appendChild(textSpan);
+        trigger.appendChild(chevron);
+
+        menu.innerHTML = '';
+        opts.forEach((opt) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nier-select-option' + (opt.value === selectEl.value ? ' active' : '');
+            btn.setAttribute('role', 'option');
+            btn.setAttribute('aria-selected', opt.value === selectEl.value ? 'true' : 'false');
+            btn.textContent = opt.textContent;
+            btn.addEventListener('mouseenter', () => playSnd('hover-sound'));
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                selectEl.value = opt.value;
+                selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+                closeAllCustomSelects();
+                playSnd('click-sound');
+                syncCustomSelect(selectEl);
+            });
+            menu.appendChild(btn);
+        });
+    }
+
+    function syncAllCustomSelects() {
+        document.querySelectorAll('select.nier-select').forEach((sel) => syncCustomSelect(sel));
+    }
+
     function applyLanguage(lang) {
         state.lang = lang === 'vi' ? 'vi' : 'en';
         localStorage.setItem(STORAGE_KEYS.lang, state.lang);
         I18n.applyStaticI18n(state.lang);
+        syncAllCustomSelects();
         if (state.snapshot) renderAll();
     }
 
@@ -133,6 +248,7 @@
         $('collector-api-url').textContent = window.location.origin.startsWith('http')
             ? `${window.location.origin}/api/quota`
             : 'https://hoanganhdinhngoc.io.vn/api/quota';
+        syncAllCustomSelects();
     }
 
     function populateManualFormFromSnapshot() {
@@ -816,13 +932,17 @@
 
         document.querySelectorAll('[data-close]').forEach(btn => {
             btn.addEventListener('click', () => {
+                closeAllCustomSelects();
                 $(btn.dataset.close).classList.add('hidden');
             });
         });
 
         document.querySelectorAll('.modal-backdrop').forEach(bg => {
             bg.addEventListener('click', (e) => {
-                if (e.target === bg) bg.classList.add('hidden');
+                if (e.target === bg) {
+                    closeAllCustomSelects();
+                    bg.classList.add('hidden');
+                }
             });
         });
 
@@ -950,6 +1070,7 @@
         applyTheme(savedTheme);
         loadSettings();
         I18n.applyStaticI18n(state.lang);
+        syncAllCustomSelects();
 
         state.charts.weekly = new window.NieRLineChart($('chart-weekly'));
         state.charts.fiveHour = new window.NieRLineChart($('chart-5h'));
