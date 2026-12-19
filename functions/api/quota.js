@@ -539,14 +539,140 @@ export async function onRequest(context) {
             kv.put('quota:history', JSON.stringify(trimmedHistory)),
         ]);
 
+        // Non-fatal dual-write into Cloudflare D1 for long-term History Statistic
+        let d1Synced = false;
+        if (env.QUOTA_DB) {
+            try {
+                await writeSnapshotToD1(env.QUOTA_DB, point, last || null, normalized.source || 'agy-cli');
+                d1Synced = true;
+            } catch (err) {
+                console.error('D1 dual-write failed:', err?.message || err);
+            }
+        }
+
         return jsonResponse({
             ok: true,
             serverTime: new Date().toISOString(),
             storedAt: normalized.timestamp,
             historyCount: trimmedHistory.length,
+            d1Synced,
             latest: normalized,
         }, 200, request);
     }
 
     return jsonResponse({ ok: false, error: 'Method not allowed.' }, 405, request);
+}
+
+const LOCAL_TZ_OFFSET_MS = 7 * 3600 * 1000;
+
+function getLocalParts(tsMs) {
+    const d = new Date(tsMs + LOCAL_TZ_OFFSET_MS);
+    const y = d.getUTCFullYear();
+    const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(d.getUTCDate()).padStart(2, '0');
+    return {
+        dateYmd: `${y}-${m}-${day}`,
+        hourLocal: d.getUTCHours(),
+        weekdayLocal: d.getUTCDay(),
+    };
+}
+
+function positiveDelta(curr, prev, cycleChanged) {
+    if (curr == null || !Number.isFinite(curr)) return 0;
+    if (prev == null || !Number.isFinite(prev)) return 0;
+    if (cycleChanged) return Math.max(0, curr);
+    if (curr >= prev) return curr - prev;
+    if (prev - curr > 5) return Math.max(0, curr);
+    return 0;
+}
+
+async function writeSnapshotToD1(db, point, prevPoint, source) {
+    const tsMs = Date.parse(point.t);
+    if (!Number.isFinite(tsMs)) return;
+
+    const { dateYmd, hourLocal, weekdayLocal } = getLocalParts(tsMs);
+    const gw = point.gw != null ? Number(point.gw) : null;
+    const g5 = point.g5 != null ? Number(point.g5) : null;
+    const gwr = point.gwr || null;
+    const g5r = point.g5r || null;
+    const cycleId = gwr || null;
+
+    const cw = point.others?.claude?.w != null ? Number(point.others.claude.w) : null;
+    const ch = point.others?.claude?.h != null ? Number(point.others.claude.h) : null;
+    const aw = point.others?.['gpt-astra']?.w != null ? Number(point.others['gpt-astra'].w) : null;
+    const ah = point.others?.['gpt-astra']?.h != null ? Number(point.others['gpt-astra'].h) : null;
+
+    const prevGw = prevPoint?.gw != null ? Number(prevPoint.gw) : null;
+    const prevG5 = prevPoint?.g5 != null ? Number(prevPoint.g5) : null;
+    const prevCw = prevPoint?.others?.claude?.w != null ? Number(prevPoint.others.claude.w) : null;
+    const prevAw = prevPoint?.others?.['gpt-astra']?.w != null ? Number(prevPoint.others['gpt-astra'].w) : null;
+    const prevCycleId = prevPoint?.gwr || null;
+
+    const cycleChanged = Boolean(prevPoint && cycleId && prevCycleId && cycleId !== prevCycleId);
+    const dG = prevPoint ? Math.round(positiveDelta(gw, prevGw, cycleChanged) * 1000) / 1000 : 0;
+    const dC = prevPoint ? Math.round(positiveDelta(cw, prevCw, false) * 1000) / 1000 : 0;
+    const dA = prevPoint ? Math.round(positiveDelta(aw, prevAw, false) * 1000) / 1000 : 0;
+    const burstHit = (g5 != null && g5 >= 85 && (prevG5 == null || prevG5 < 85)) ? 1 : 0;
+
+    const stmts = [
+        db.prepare(
+            `INSERT OR IGNORE INTO quota_snapshots
+             (ts_ms, ts_iso, date_ymd, hour_local, weekday_local, google_week_used, google_5h_used, google_week_reset_at, google_5h_reset_at, cycle_id, claude_week_used, claude_5h_used, gpt_week_used, gpt_5h_used, others_json, source)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        ).bind(
+            tsMs,
+            new Date(tsMs).toISOString(),
+            dateYmd,
+            hourLocal,
+            weekdayLocal,
+            gw,
+            g5,
+            gwr,
+            g5r,
+            cycleId,
+            cw,
+            ch,
+            aw,
+            ah,
+            JSON.stringify(point.others || {}),
+            source
+        ),
+        db.prepare(
+            `INSERT INTO daily_stats
+             (date_ymd, spend_pct, end_week_used, peak_5h_used, burst_hits_85, claude_spend_pct, gpt_spend_pct, samples_count, last_ts_ms)
+             VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)
+             ON CONFLICT(date_ymd) DO UPDATE SET
+               spend_pct = ROUND(daily_stats.spend_pct + excluded.spend_pct, 3),
+               end_week_used = COALESCE(excluded.end_week_used, daily_stats.end_week_used),
+               peak_5h_used = MAX(daily_stats.peak_5h_used, excluded.peak_5h_used),
+               burst_hits_85 = daily_stats.burst_hits_85 + excluded.burst_hits_85,
+               claude_spend_pct = ROUND(daily_stats.claude_spend_pct + excluded.claude_spend_pct, 3),
+               gpt_spend_pct = ROUND(daily_stats.gpt_spend_pct + excluded.gpt_spend_pct, 3),
+               samples_count = daily_stats.samples_count + 1,
+               last_ts_ms = MAX(daily_stats.last_ts_ms, excluded.last_ts_ms)`
+        ).bind(dateYmd, dG, gw, g5 ?? 0, burstHit, dC, dA, tsMs),
+    ];
+
+    if (cycleId) {
+        const cycleStartIso = new Date(Date.parse(cycleId) - 7 * 86400000).toISOString();
+        const usedVal = gw ?? 0;
+        const leftoverVal = Math.round(Math.max(0, 100 - usedVal) * 100) / 100;
+        stmts.push(
+            db.prepare(
+                `INSERT INTO weekly_cycles
+                 (cycle_id, cycle_start_iso, cycle_reset_iso, max_used_pct, final_used_pct, leftover_pct, peak_5h_used, samples_count, first_ts_ms, last_ts_ms)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+                 ON CONFLICT(cycle_id) DO UPDATE SET
+                   max_used_pct = MAX(weekly_cycles.max_used_pct, excluded.max_used_pct),
+                   final_used_pct = CASE WHEN excluded.last_ts_ms >= weekly_cycles.last_ts_ms THEN excluded.final_used_pct ELSE weekly_cycles.final_used_pct END,
+                   leftover_pct = CASE WHEN excluded.last_ts_ms >= weekly_cycles.last_ts_ms THEN excluded.leftover_pct ELSE weekly_cycles.leftover_pct END,
+                   peak_5h_used = MAX(weekly_cycles.peak_5h_used, excluded.peak_5h_used),
+                   samples_count = weekly_cycles.samples_count + 1,
+                   first_ts_ms = MIN(weekly_cycles.first_ts_ms, excluded.first_ts_ms),
+                   last_ts_ms = MAX(weekly_cycles.last_ts_ms, excluded.last_ts_ms)`
+            ).bind(cycleId, cycleStartIso, cycleId, usedVal, usedVal, leftoverVal, g5 ?? 0, tsMs, tsMs)
+        );
+    }
+
+    await db.batch(stmts);
 }
