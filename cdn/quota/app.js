@@ -471,8 +471,8 @@
         if (!topbar || !sentinel || !section) return;
 
         const updateTopbarH = () => {
-            const h = Math.round(topbar.getBoundingClientRect().height);
-            document.documentElement.style.setProperty('--topbar-h', `${h}px`);
+            const h = topbar.getBoundingClientRect().height;
+            document.documentElement.style.setProperty('--topbar-h', `${h.toFixed(2)}px`);
         };
         updateTopbarH();
         if (typeof ResizeObserver !== 'undefined') {
@@ -496,12 +496,12 @@
                 setStuckState(false);
                 return;
             }
-            const topH = Math.round(topbar.getBoundingClientRect().height);
+            const topH = topbar.getBoundingClientRect().height;
             const rect = sentinel.getBoundingClientRect();
             const scrollY = window.scrollY || window.pageYOffset || 0;
-            if (!isStuck && scrollY > 4 && rect.top <= topH) {
+            if (!isStuck && scrollY >= 8 && rect.top <= topH + 1) {
                 setStuckState(true);
-            } else if (isStuck && (scrollY <= 4 || rect.top >= topH + 8)) {
+            } else if (isStuck && (scrollY <= 2 || rect.top >= topH + 12)) {
                 setStuckState(false);
             }
         };
@@ -1569,7 +1569,10 @@
                 unit: '%',
                 bars: buckets.map((b) => ({
                     label: b.label,
-                    title: `${b.key} (${b.daysCount}d)`,
+                    shortLabel: b.shortLabel || b.label,
+                    title: data.granularity === 'week'
+                        ? `${b.label} (${b.daysCount}d)`
+                        : `${b.key} (${b.daysCount}d)`,
                     value: b.spendPct,
                     sub: `Avg/d: ${b.avgDailyPct.toFixed(1)}% · Peak 5h: ${b.peak5hPct.toFixed(1)}%`,
                     color: '#2B8C84',
@@ -1661,8 +1664,9 @@
         } else {
             for (const b of buckets) {
                 const row = document.createElement('tr');
+                const periodCell = data.granularity === 'week' ? b.label : b.key;
                 row.innerHTML = `
-                    <td>${b.key}</td>
+                    <td>${periodCell}</td>
                     <td class="num-col">${b.daysCount}</td>
                     <td class="num-col">${b.spendPct.toFixed(1)}%</td>
                     <td class="num-col">${b.avgDailyPct.toFixed(1)}%</td>
@@ -1881,11 +1885,13 @@
             });
         });
 
-        $('btn-hist-apply').addEventListener('click', () => {
+        const onCustomDateChange = () => {
             document.querySelectorAll('.hist-preset-btn').forEach((b) => b.classList.remove('active'));
             state.histPreset = 'custom';
             fetchHistoryStats();
-        });
+        };
+        $('hist-from').addEventListener('change', onCustomDateChange);
+        $('hist-to').addEventListener('change', onCustomDateChange);
 
         $('hist-granularity').addEventListener('change', () => {
             fetchHistoryStats();

@@ -25,6 +25,7 @@
   --ink-soft: rgba(75, 67, 64, 0.65);
   --ink-faint: rgba(75, 67, 64, 0.22);
   --shadow-color: #4f4b42;
+  --shadow-solid: #4f4b42;
 
   --nier-input-bg: #d3cebb;
   --nier-input-focus-bg: #dcd7c4;
@@ -64,6 +65,7 @@
   --ink-soft: rgba(211, 206, 187, 0.68);
   --ink-faint: rgba(211, 206, 187, 0.2);
   --shadow-color: rgba(0, 0, 0, 0.65);
+  --shadow-solid: #0d0c0b;
 
   --nier-input-bg: #262321;
   --nier-input-focus-bg: #332f2c;
@@ -297,18 +299,20 @@ input[type="number"]::-webkit-inner-spin-button {
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 14px;
-  padding: 8px 14px;
+  padding: 6px 14px;
   margin-bottom: 12px;
   background: var(--nier-panel-solid);
   border: 2px solid var(--nier-dark);
-  box-shadow: 3px 3px 0 var(--shadow-color);
+  box-shadow: 3px 3px 0 var(--shadow-solid);
   backdrop-filter: blur(4px);
-  transition: box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-bottom-color 0.28s ease;
+  transform: translateZ(0);
+  transition: box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .topbar.is-fused {
-  border-bottom-color: transparent;
-  box-shadow: 3px 0 0 var(--shadow-color);
+  border-bottom-width: 0;
+  padding-bottom: 8px;
+  box-shadow: 3px 0 0 var(--shadow-solid);
 }
 
 .topbar-left {
@@ -953,18 +957,37 @@ input[type="number"]::-webkit-inner-spin-button {
 
 #hist-filter-section {
   position: sticky;
-  top: calc(var(--topbar-h, 52px) - 2px);
+  top: calc(var(--topbar-h, 48px) - 2px);
   z-index: 115;
   overflow: visible;
-  transition: background-color 0.28s ease, border-color 0.28s ease, box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateZ(0);
+  transition: background-color 0.24s ease, border-color 0.24s ease, box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#hist-filter-section::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 10px;
+  right: 10px;
+  height: 1px;
+  border-top: 1px dashed var(--ink-faint);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+  transition: opacity 0.22s ease;
 }
 
 #hist-filter-section.is-stuck {
   background: var(--nier-panel-solid);
   border: 2px solid var(--nier-dark);
-  border-top: 1px dashed var(--ink-faint);
-  box-shadow: 3px 3px 0 var(--shadow-color);
+  border-top: 0;
+  box-shadow: 3px 0 0 var(--shadow-solid), 3px 3px 0 var(--shadow-solid);
   backdrop-filter: blur(4px);
+}
+
+#hist-filter-section.is-stuck::before {
+  opacity: 1;
 }
 
 .hist-title-collapse,
@@ -1002,7 +1025,7 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 
 #hist-filter-section.is-stuck .hist-filter-bar {
-  padding: 6px 12px;
+  padding: 6px 12px 5px;
 }
 
 .hist-presets {
@@ -1043,8 +1066,13 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 
 #hist-filter-section.is-stuck .field-label {
-  font-size: 9px;
+  max-height: 0;
+  opacity: 0;
   margin: 0;
+}
+
+#hist-filter-section.is-stuck .hist-field {
+  gap: 0;
 }
 
 .hist-field-date {
@@ -1057,44 +1085,39 @@ input[type="number"]::-webkit-inner-spin-button {
   flex: 0 0 auto;
 }
 
-.hist-action-btns {
+.hist-export-btns {
   display: inline-flex;
   gap: 6px;
   flex-wrap: nowrap;
   align-items: center;
   flex: 0 0 auto;
-}
-
-.hist-action-btns .themebutton {
-  height: 38px;
-  padding: 0 12px;
-  transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1), padding 0.28s cubic-bezier(0.22, 1, 0.36, 1), font-size 0.25s ease, background-position 0.2s ease-out, color 0.2s ease-out;
-}
-
-.hist-export-btns {
-  display: inline-flex;
-  gap: 6px;
   max-width: 190px;
   opacity: 1;
   overflow: hidden;
   white-space: nowrap;
-  transition: max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease 0.06s, gap 0.28s ease;
+  transition: max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease 0.06s, gap 0.28s ease, margin-left 0.28s ease;
+}
+
+.hist-export-btns .themebutton {
+  height: 38px;
+  padding: 0 12px;
+  transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1), padding 0.28s cubic-bezier(0.22, 1, 0.36, 1), font-size 0.25s ease, background-position 0.2s ease-out, color 0.2s ease-out;
 }
 
 #hist-filter-section.is-stuck .hist-export-btns {
   max-width: 0;
   opacity: 0;
   gap: 0;
+  margin-left: -8px;
   pointer-events: none;
-  transition: max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, gap 0.28s ease;
+  transition: max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, gap 0.28s ease, margin-left 0.28s ease;
 }
 
 #hist-filter-section.is-stuck .nier-date-trigger,
-#hist-filter-section.is-stuck .nier-select-trigger,
-#hist-filter-section.is-stuck #btn-hist-apply {
-  height: 32px;
-  padding: 4px 8px;
-  font-size: 11.5px;
+#hist-filter-section.is-stuck .nier-select-trigger {
+  height: 28px;
+  padding: 2px 8px;
+  font-size: 11px;
 }
 
 .hist-presets-inline {
@@ -1120,9 +1143,9 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 
 .hist-presets-inline .hist-preset-btn {
-  height: 32px;
-  padding: 0 9px;
-  font-size: 10px;
+  height: 28px;
+  padding: 0 8px;
+  font-size: 9.5px;
   flex-shrink: 0;
 }
 
@@ -1941,6 +1964,11 @@ input[type="number"]::-webkit-inner-spin-button {
     gap: 5px 6px;
   }
 
+  .topbar.is-fused {
+    border-bottom-width: 0;
+    padding-bottom: 8px;
+  }
+
   .topbar-left {
     order: 1;
     flex: 1 1 auto;
@@ -2011,7 +2039,7 @@ input[type="number"]::-webkit-inner-spin-button {
   }
 
   #hist-filter-section.is-stuck .hist-filter-bar {
-    padding: 6px 8px;
+    padding: 6px 8px 5px;
   }
 
   .hist-presets-top-collapse {
@@ -2034,27 +2062,16 @@ input[type="number"]::-webkit-inner-spin-button {
     flex: 0 0 calc(50% - 3.5px);
   }
 
-  .hist-action-btns {
-    width: 100%;
-    display: flex;
-    gap: 5px;
-    align-items: center;
-  }
-
-  .hist-action-btns #btn-hist-apply {
-    flex: 1.3 1 0;
-    min-width: 0;
-  }
-
   .hist-export-btns {
-    flex: 2 1 0;
+    width: calc(50% - 3.5px);
+    flex: 0 0 calc(50% - 3.5px);
     max-width: 240px;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 5px;
   }
 
-  .hist-action-btns .themebutton {
+  .hist-export-btns .themebutton {
     height: 32px;
     padding: 0 6px;
     font-size: 10px;
@@ -2067,60 +2084,62 @@ input[type="number"]::-webkit-inner-spin-button {
   }
 
   #hist-filter-section.is-stuck .hist-controls-row {
-    gap: 5px;
+    gap: 4px 5px;
+    align-items: center;
   }
 
-  #hist-filter-section.is-stuck .hist-field-date,
+  #hist-filter-section.is-stuck .hist-field-date {
+    width: calc(50% - 2.5px);
+    flex: 0 0 calc(50% - 2.5px);
+  }
+
   #hist-filter-section.is-stuck .hist-field-gran {
-    width: calc(50% - 2.5px);
-    flex: 0 0 calc(50% - 2.5px);
-  }
-
-  #hist-filter-section.is-stuck .hist-action-btns {
-    width: calc(50% - 2.5px);
-    flex: 0 0 calc(50% - 2.5px);
-    gap: 0;
+    width: 90px;
+    flex: 0 0 90px;
   }
 
   #hist-filter-section.is-stuck .hist-export-btns {
+    display: inline-flex;
     flex: 0 0 0;
+    width: 0;
     max-width: 0;
+    margin-left: -5px;
     opacity: 0;
-  }
-
-  #hist-filter-section.is-stuck #btn-hist-apply {
-    width: 100%;
-    height: 30px;
+    gap: 0;
   }
 
   #hist-filter-section.is-stuck .nier-date-trigger,
   #hist-filter-section.is-stuck .nier-select-trigger {
-    height: 30px;
-    font-size: 10.5px;
-    padding: 3px 7px;
+    height: 26px;
+    font-size: 10px;
+    padding: 2px 6px;
   }
 
   .hist-presets-inline {
-    width: 100%;
-    max-width: 100%;
+    width: auto;
+    flex: 1 1 auto;
+    max-width: 0;
     max-height: 0;
     margin-left: 0;
     justify-content: flex-end;
+    gap: 3px;
     transform: translateY(-4px);
-    transition: opacity 0.16s ease, max-height 0.25s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s ease;
+    transition: opacity 0.16s ease, max-height 0.24s cubic-bezier(0.22, 1, 0.36, 1), max-width 0.24s ease, transform 0.2s ease;
   }
 
   #hist-filter-section.is-stuck .hist-presets-inline {
     max-width: 100%;
-    max-height: 34px;
+    max-height: 28px;
     transform: translateY(0);
-    transition: opacity 0.24s ease 0.1s, max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s ease 0.06s;
+    transition: opacity 0.24s ease 0.08s, max-height 0.26s cubic-bezier(0.22, 1, 0.36, 1), max-width 0.26s ease, transform 0.24s ease 0.05s;
   }
 
   .hist-presets-inline .hist-preset-btn {
-    height: 24px;
-    padding: 0 7px;
-    font-size: 9px;
+    height: 26px;
+    padding: 0 5px;
+    font-size: 8.5px;
+    border-width: 1.5px;
+    letter-spacing: 0.2px;
   }
 
   .hm-title-full {

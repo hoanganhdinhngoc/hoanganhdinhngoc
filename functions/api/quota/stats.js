@@ -86,6 +86,40 @@ function getIsoWeekKey(ymd) {
     return `${dt.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
 }
 
+function formatDdMmYyyy(dt) {
+    const dd = String(dt.getUTCDate()).padStart(2, '0');
+    const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+    const yyyy = dt.getUTCFullYear();
+    return `${dd}/${mm}/${yyyy}`;
+}
+
+function formatDdMm(dt) {
+    const dd = String(dt.getUTCDate()).padStart(2, '0');
+    const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+    return `${dd}/${mm}`;
+}
+
+function formatIsoYmd(dt) {
+    const yyyy = dt.getUTCFullYear();
+    const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+    const dd = String(dt.getUTCDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+}
+
+function getIsoWeekRange(ymd) {
+    const [y, m, d] = ymd.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    const dayNum = dt.getUTCDay() || 7;
+    const mon = new Date(dt.getTime() - (dayNum - 1) * 86400000);
+    const sun = new Date(mon.getTime() + 6 * 86400000);
+    return {
+        startYmd: formatIsoYmd(mon),
+        endYmd: formatIsoYmd(sun),
+        rangeFull: `${formatDdMmYyyy(mon)} - ${formatDdMmYyyy(sun)}`,
+        rangeShort: `${formatDdMm(mon)}-${formatDdMm(sun)}`,
+    };
+}
+
 function getBucketMeta(ymd, granularity) {
     const [y, m, d] = ymd.split('-');
     const mn = Number(m);
@@ -101,7 +135,15 @@ function getBucketMeta(ymd, granularity) {
     }
     if (granularity === 'week') {
         const wk = getIsoWeekKey(ymd);
-        return { key: wk, label: wk.replace(/^\d{4}-/, '') };
+        const wCode = wk.replace(/^\d{4}-/, '');
+        const r = getIsoWeekRange(ymd);
+        return {
+            key: wk,
+            label: `${wCode} (${r.rangeFull})`,
+            shortLabel: `${wCode} (${r.rangeShort})`,
+            weekStart: r.startYmd,
+            weekEnd: r.endYmd,
+        };
     }
     return { key: ymd, label: `${d}/${m}` };
 }
@@ -281,6 +323,9 @@ export async function onRequest(context) {
             bucketMap.set(meta.key, {
                 key: meta.key,
                 label: meta.label,
+                ...(meta.shortLabel ? { shortLabel: meta.shortLabel } : {}),
+                ...(meta.weekStart ? { weekStart: meta.weekStart } : {}),
+                ...(meta.weekEnd ? { weekEnd: meta.weekEnd } : {}),
                 spendPct: 0,
                 peak5hPct: 0,
                 claudeSpendPct: 0,
@@ -301,6 +346,9 @@ export async function onRequest(context) {
     const buckets = Array.from(bucketMap.values()).map((b) => ({
         key: b.key,
         label: b.label,
+        ...(b.shortLabel ? { shortLabel: b.shortLabel } : {}),
+        ...(b.weekStart ? { weekStart: b.weekStart } : {}),
+        ...(b.weekEnd ? { weekEnd: b.weekEnd } : {}),
         spendPct: round2(b.spendPct),
         avgDailyPct: round2(b.daysCount > 0 ? b.spendPct / b.daysCount : 0),
         peak5hPct: round2(b.peak5hPct),

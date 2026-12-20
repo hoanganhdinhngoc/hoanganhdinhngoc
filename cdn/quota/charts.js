@@ -538,7 +538,18 @@
             // Bars
             const slotW = plotW / bars.length;
             const barW = Math.max(4, Math.min(48, slotW * 0.66));
-            const labelSkip = Math.max(1, Math.ceil(bars.length / (isCompact ? 6 : 12)));
+
+            // Width-aware X-axis labels (fallback to shortLabel when full label doesn't fit slot)
+            const xFont = `600 ${isCompact ? 8.5 : 9.5}px "JetBrains Mono", monospace`;
+            ctx.font = xFont;
+            const hasShort = bars.some((b) => Boolean(b.shortLabel));
+            const maxFullW = bars.reduce((mx, b) => Math.max(mx, ctx.measureText(String(b.label || '')).width), 0);
+            const useShortLabels = hasShort && (maxFullW + 8 > slotW);
+            const usedMaxW = useShortLabels
+                ? bars.reduce((mx, b) => Math.max(mx, ctx.measureText(String(b.shortLabel || b.label || '')).width), 0)
+                : maxFullW;
+            const fitSkip = Math.max(1, Math.ceil((usedMaxW + 10) / Math.max(1, slotW)));
+            const labelSkip = Math.max(fitSkip, Math.ceil(bars.length / (isCompact ? 6 : 12)));
 
             bars.forEach((b, idx) => {
                 const val = Number(b.value) || 0;
@@ -560,11 +571,14 @@
                 }
 
                 if (idx % labelSkip === 0 || idx === bars.length - 1) {
+                    const tickText = String(useShortLabels ? (b.shortLabel || b.label || '') : (b.label || ''));
                     ctx.fillStyle = pal.inkSoft;
-                    ctx.font = `600 ${isCompact ? 8.5 : 9.5}px "JetBrains Mono", monospace`;
+                    ctx.font = xFont;
+                    const lw = ctx.measureText(tickText).width;
+                    const tx = Math.max(pad.left + lw / 2, Math.min(pad.left + plotW - lw / 2, cx));
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'top';
-                    ctx.fillText(String(b.label || ''), cx, pad.top + plotH + 5);
+                    ctx.fillText(tickText, tx, pad.top + plotH + 5);
                 }
             });
 
@@ -589,12 +603,25 @@
                 ctx.restore();
             }
 
-            // Hover Tooltip
+            // Hover Tooltip (auto-sized to fit full weekly date range)
             if (this.hoverIdx >= 0 && bars[this.hoverIdx]) {
                 const b = bars[this.hoverIdx];
                 const cx = pad.left + slotW * this.hoverIdx + slotW / 2;
-                const boxW = isCompact ? 150 : 180;
                 const subLines = b.sub ? [b.sub] : [];
+                const unit = this.data?.unit ?? '%';
+                const titleStr = String(b.title || b.label || '');
+                const valStr = `${(Number(b.value) || 0).toFixed(2)}${unit}`;
+
+                ctx.font = '700 10px "JetBrains Mono", monospace';
+                let maxTextW = ctx.measureText(titleStr).width;
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                maxTextW = Math.max(maxTextW, ctx.measureText(valStr).width);
+                ctx.font = '400 9.5px "JetBrains Mono", monospace';
+                for (const line of subLines) {
+                    maxTextW = Math.max(maxTextW, ctx.measureText(line).width);
+                }
+
+                const boxW = Math.min(width - 12, Math.max(isCompact ? 155 : 185, Math.ceil(maxTextW) + 18));
                 const boxH = 38 + subLines.length * 14;
                 let bx = cx + 10;
                 if (bx + boxW > width - 6) bx = cx - boxW - 10;
@@ -611,11 +638,10 @@
                 ctx.font = '700 10px "JetBrains Mono", monospace';
                 ctx.textAlign = 'left';
                 ctx.textBaseline = 'top';
-                ctx.fillText(String(b.title || b.label || ''), bx + 8, by + 6);
+                ctx.fillText(titleStr, bx + 8, by + 6);
 
-                const unit = this.data?.unit ?? '%';
                 ctx.font = '600 11px "JetBrains Mono", monospace';
-                ctx.fillText(`${(Number(b.value) || 0).toFixed(2)}${unit}`, bx + 8, by + 20);
+                ctx.fillText(valStr, bx + 8, by + 20);
 
                 subLines.forEach((line, i) => {
                     ctx.font = '400 9.5px "JetBrains Mono", monospace';
