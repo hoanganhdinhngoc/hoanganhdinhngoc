@@ -394,6 +394,73 @@ export async function onRequest(context) {
     const totalDays = diffDaysInclusive(fromYmd, toYmd);
     const avgDailyPct = activeDays > 0 ? totalSpendPct / activeDays : 0;
 
+    // Burn pace trend (recent window vs prior window)
+    let trend;
+    if (dailyRows.length >= 2) {
+        let priorSlice;
+        let recentSlice;
+        if (dailyRows.length >= 14) {
+            recentSlice = dailyRows.slice(-7);
+            priorSlice = dailyRows.slice(-14, -7);
+        } else {
+            const mid = Math.floor(dailyRows.length / 2);
+            priorSlice = dailyRows.slice(0, mid);
+            recentSlice = dailyRows.slice(mid);
+        }
+        const recentAvgPct = recentSlice.reduce((a, r) => a + (Number(r.spend_pct) || 0), 0) / recentSlice.length;
+        const priorAvgPct = priorSlice.reduce((a, r) => a + (Number(r.spend_pct) || 0), 0) / priorSlice.length;
+        const deltaPct = priorAvgPct > 0.1
+            ? round2(((recentAvgPct - priorAvgPct) / priorAvgPct) * 100)
+            : (recentAvgPct > 0 ? 100 : 0);
+        let direction = 'STEADY';
+        if (deltaPct > 8) direction = 'UP';
+        else if (deltaPct < -8) direction = 'DOWN';
+        trend = {
+            direction,
+            deltaPct,
+            recentAvgPct: round2(recentAvgPct),
+            priorAvgPct: round2(priorAvgPct),
+        };
+    } else {
+        trend = {
+            direction: 'INSUFFICIENT',
+            deltaPct: null,
+            recentAvgPct: round2(avgDailyPct),
+            priorAvgPct: null,
+        };
+    }
+
+    // Usage habit & consistency metrics
+    const spendValues = dailyRows.map((r) => Number(r.spend_pct) || 0).sort((a, b) => a - b);
+    let medianDailyPct = 0;
+    if (spendValues.length > 0) {
+        const m = Math.floor(spendValues.length / 2);
+        medianDailyPct = spendValues.length % 2 === 1
+            ? spendValues[m]
+            : (spendValues[m - 1] + spendValues[m]) / 2;
+    }
+    const variance = spendValues.length > 0
+        ? spendValues.reduce((acc, v) => acc + Math.pow(v - avgDailyPct, 2), 0) / spendValues.length
+        : 0;
+    const stdDevDailyPct = Math.sqrt(variance);
+    const consistencyScore = (activeDays >= 2 && avgDailyPct > 0)
+        ? Math.round(Math.max(0, Math.min(100, 100 - (stdDevDailyPct / avgDailyPct) * 55)))
+        : null;
+    let habitStyle = 'NEW';
+    if (consistencyScore !== null) {
+        if (consistencyScore >= 70) habitStyle = 'STEADY';
+        else if (consistencyScore >= 45) habitStyle = 'BALANCED';
+        else habitStyle = 'BURSTY';
+    }
+    const habit = {
+        weeklyQuotasUsed: round2(totalSpendPct / 100),
+        activeDaysRatioPct: round2((activeDays / totalDays) * 100),
+        medianDailyPct: round2(medianDailyPct),
+        stdDevDailyPct: round2(stdDevDailyPct),
+        consistencyScore,
+        style: habitStyle,
+    };
+
     // Build 365-day heatmap data for heatmapYear
     const burstMap = new Map();
     for (const row of yearBurstRows) {
@@ -469,6 +536,73 @@ export async function onRequest(context) {
         }
     }
 
+    // Year Activity Insights (computed from heatmapDays with zero extra D1 queries)
+    const currentYearNum = Number(todayYmd.slice(0, 4));
+    const daysElapsedInYear = heatmapYear > currentYearNum
+        ? 0
+        : Math.max(1, diffDaysInclusive(yearStart, streakEnd));
+    const activeRatePct = daysElapsedInYear > 0
+        ? round2((hmActiveDays / daysElapsedInYear) * 100)
+        : 0;
+    const avgBurstsPerActiveDay = hmActiveDays > 0
+        ? round2(hmTotalBursts / hmActiveDays)
+        : 0;
+
+    let hmPeakDay = null;
+    const monthAccum = Array.from({ length: 12 }, (_, m) => ({
+        month: m,
+        spendPct: 0,
+        activeDays: 0,
+        bursts: 0,
+    }));
+    let weekdaySpend = 0;
+    let weekendSpend = 0;
+    const lvlCountsActive = [0, 0, 0, 0, 0];
+
+    for (const d of heatmapDays) {
+        if (d.level > 0) {
+            lvlCountsActive[Math.min(4, Math.max(1, d.level))] += 1;
+            if (
+                !hmPeakDay ||
+                d.spendPct > hmPeakDay.spendPct ||
+                (d.spendPct === hmPeakDay.spendPct && d.bursts > hmPeakDay.bursts)
+            ) {
+                hmPeakDay = {
+                    date: d.date,
+                    spendPct: round2(d.spendPct),
+                    bursts: d.bursts,
+                    peak5hPct: round2(d.peak5hPct),
+                };
+            }
+            const monthIdx = Number(d.date.slice(5, 7)) - 1;
+            if (monthIdx >= 0 && monthIdx < 12) {
+                monthAccum[monthIdx].spendPct += d.spendPct;
+                monthAccum[monthIdx].activeDays += 1;
+                monthAccum[monthIdx].bursts += d.bursts;
+            }
+            const dow = ymdToWeekday(d.date);
+            if (dow === 0 || dow === 6) weekendSpend += d.spendPct;
+            else weekdaySpend += d.spendPct;
+        }
+    }
+
+    let topMonth = null;
+    for (const m of monthAccum) {
+        if (m.activeDays > 0 && (!topMonth || m.spendPct > topMonth.spendPct || (m.spendPct === topMonth.spendPct && m.bursts > topMonth.bursts))) {
+            topMonth = {
+                month: m.month,
+                spendPct: round2(m.spendPct),
+                activeDays: m.activeDays,
+                bursts: m.bursts,
+            };
+        }
+    }
+
+    const weekdaySharePct = hmTotalSpendPct > 0 ? round2((weekdaySpend / hmTotalSpendPct) * 100) : 0;
+    const weekendSharePct = hmTotalSpendPct > 0 ? round2((weekendSpend / hmTotalSpendPct) * 100) : 0;
+    const inactiveElapsed = Math.max(0, daysElapsedInYear - hmActiveDays);
+    const levelCounts = [inactiveElapsed, lvlCountsActive[1], lvlCountsActive[2], lvlCountsActive[3], lvlCountsActive[4]];
+
     const heatmap = {
         year: heatmapYear,
         activeDays: hmActiveDays,
@@ -476,6 +610,14 @@ export async function onRequest(context) {
         totalSpendPct: hmTotalSpendPct,
         longestStreak,
         currentStreak,
+        daysElapsedInYear,
+        activeRatePct,
+        avgBurstsPerActiveDay,
+        peakDay: hmPeakDay,
+        topMonth,
+        weekdaySharePct,
+        weekendSharePct,
+        levelCounts,
         days: heatmapDays,
     };
 
@@ -500,6 +642,8 @@ export async function onRequest(context) {
             avgQuarterlyPct: round2(avgDailyPct * 91.25),
             avgYearlyPct: round2(avgDailyPct * 365),
             avgHourlyBurnPct: round2(avgDailyPct / 24),
+            trend,
+            habit,
             avgCycleUsedPct,
             avgCycleLeftoverPct,
             cyclesTotal,

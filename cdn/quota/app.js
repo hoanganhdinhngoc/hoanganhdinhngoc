@@ -90,10 +90,14 @@
     function applyTheme(theme) {
         if (theme === 'dark') {
             document.documentElement.setAttribute('data-theme', 'dark');
+            document.documentElement.style.colorScheme = 'dark';
             document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#201e1d');
+            document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'dark');
         } else {
             document.documentElement.removeAttribute('data-theme');
+            document.documentElement.style.colorScheme = 'only light';
             document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#ccc6b0');
+            document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'only light');
         }
         localStorage.setItem(STORAGE_KEYS.theme, theme);
         Object.values(state.charts).forEach(c => c && c.draw());
@@ -477,26 +481,46 @@
         window.addEventListener('resize', updateTopbarH, { passive: true });
 
         let isStuck = false;
-        const onScroll = () => {
+        let rafId = null;
+
+        const setStuckState = (next) => {
+            if (isStuck === next) return;
+            isStuck = next;
+            section.classList.toggle('is-stuck', next);
+            topbar.classList.toggle('is-fused', next);
+        };
+
+        const evaluate = () => {
+            rafId = null;
             if (state.activeTab !== 'history') {
-                if (isStuck) {
-                    isStuck = false;
-                    section.classList.remove('is-stuck');
-                }
+                setStuckState(false);
                 return;
             }
             const topH = Math.round(topbar.getBoundingClientRect().height);
             const rect = sentinel.getBoundingClientRect();
-            if (!isStuck && rect.top <= topH - 2) {
-                isStuck = true;
-                section.classList.add('is-stuck');
-            } else if (isStuck && rect.top > topH + 40) {
-                isStuck = false;
-                section.classList.remove('is-stuck');
+            const scrollY = window.scrollY || window.pageYOffset || 0;
+            if (!isStuck && scrollY > 4 && rect.top <= topH) {
+                setStuckState(true);
+            } else if (isStuck && (scrollY <= 4 || rect.top >= topH + 8)) {
+                setStuckState(false);
             }
         };
-        window.addEventListener('scroll', onScroll, { passive: true });
-        window.addEventListener('resize', onScroll, { passive: true });
+
+        const scheduleEvaluate = () => {
+            if (rafId !== null) return;
+            rafId = requestAnimationFrame(evaluate);
+        };
+
+        state.syncStickyFilter = () => {
+            updateTopbarH();
+            evaluate();
+        };
+
+        window.addEventListener('scroll', scheduleEvaluate, { passive: true });
+        window.addEventListener('resize', () => {
+            updateTopbarH();
+            scheduleEvaluate();
+        }, { passive: true });
     }
 
     function renderHistoryHeatmap(heatmap) {
@@ -647,6 +671,73 @@
             requestAnimationFrame(() => {
                 scroller.scrollLeft = scroller.scrollWidth;
             });
+        }
+
+        // Populate Year Activity Insights sidebar
+        const sideGrid = $('hist-hm-side-grid');
+        if (sideGrid) {
+            const elapsed = heatmap.daysElapsedInYear ?? 0;
+            const activeRate = (heatmap.activeRatePct ?? 0).toFixed(1);
+            const avgBursts = (heatmap.avgBurstsPerActiveDay ?? 0).toFixed(1);
+            const peakD = heatmap.peakDay;
+            const topM = heatmap.topMonth;
+            const peakDateShort = peakD ? `${peakD.date.slice(5)}` : '--';
+            const peakVal = peakD ? `${peakD.spendPct.toFixed(1)}%` : '--';
+            const peakSub = peakD
+                ? `${peakDateShort} · ${tr('histHmPeakDaySub', { bursts: peakD.bursts, peak: peakD.peak5hPct.toFixed(0) })}`
+                : '--';
+            const topMonthLabel = topM != null ? `${months[topM.month]} ${topM.spendPct.toFixed(0)}%` : '--';
+            const topMonthSub = topM != null
+                ? tr('histHmTopMonthSub', { days: topM.activeDays, bursts: topM.bursts })
+                : '--';
+            const wdShare = Math.round(heatmap.weekdaySharePct ?? 0);
+            const wkndShare = Math.round(heatmap.weekendSharePct ?? 0);
+
+            sideGrid.innerHTML = `
+                <div class="hm-stat-tile">
+                    <div class="hm-stat-label">${tr('histHmActiveRate')}</div>
+                    <div class="hm-stat-val">${activeRate}%</div>
+                    <div class="hm-stat-sub">${tr('histHmActiveRateSub', { active: heatmap.activeDays ?? 0, elapsed, bursts: avgBursts })}</div>
+                </div>
+                <div class="hm-stat-tile">
+                    <div class="hm-stat-label">${tr('histHmPeakDay')}</div>
+                    <div class="hm-stat-val">${peakVal}</div>
+                    <div class="hm-stat-sub">${peakSub}</div>
+                </div>
+                <div class="hm-stat-tile">
+                    <div class="hm-stat-label">${tr('histHmTopMonth')}</div>
+                    <div class="hm-stat-val">${topMonthLabel}</div>
+                    <div class="hm-stat-sub">${topMonthSub}</div>
+                </div>
+                <div class="hm-stat-tile">
+                    <div class="hm-stat-label">${tr('histHmWdSplit')}</div>
+                    <div class="hm-stat-val">${wdShare}% / ${wkndShare}%</div>
+                    <div class="hm-stat-sub">${tr('histHmWdSplitSub')}</div>
+                </div>
+            `;
+        }
+
+        const distEl = $('hist-hm-dist');
+        if (distEl) {
+            const counts = Array.isArray(heatmap.levelCounts) ? heatmap.levelCounts : [0, 0, 0, 0, 0];
+            const maxLvlCount = Math.max(1, counts[1] || 0, counts[2] || 0, counts[3] || 0, counts[4] || 0);
+            const rows = [
+                { lvl: 1, label: tr('histHmLvl1'), count: counts[1] || 0 },
+                { lvl: 2, label: tr('histHmLvl2'), count: counts[2] || 0 },
+                { lvl: 3, label: tr('histHmLvl3'), count: counts[3] || 0 },
+                { lvl: 4, label: tr('histHmLvl4'), count: counts[4] || 0 },
+            ];
+            distEl.innerHTML = rows.map((r) => {
+                const pct = Math.round((r.count / maxLvlCount) * 100);
+                return `
+                    <div class="hm-dist-row">
+                        <span class="hm-dist-swatch hm-l${r.lvl}" style="background: var(--hm-${r.lvl})"></span>
+                        <span class="hm-dist-label">${r.label}</span>
+                        <div class="hm-dist-track"><div class="hm-dist-fill" style="width:${pct}%; background:var(--hm-${r.lvl})"></div></div>
+                        <span class="hm-dist-count">${r.count}d</span>
+                    </div>
+                `;
+            }).join('');
         }
     }
 
@@ -1308,6 +1399,10 @@
         closeAllCustomDates();
         if (tabName !== 'history') {
             $('hist-filter-section')?.classList.remove('is-stuck');
+            document.querySelector('.topbar')?.classList.remove('is-fused');
+        }
+        if (typeof state.syncStickyFilter === 'function') {
+            requestAnimationFrame(() => state.syncStickyFilter());
         }
         if (tabName === 'history' && !state.histData) {
             fetchHistoryStats();
@@ -1386,12 +1481,61 @@
         });
 
         // 6 Core KPI Cards
+        const habit = s.habit || {};
+        const trend = s.trend || {};
+
         $('hist-avg-daily').textContent = `${(s.avgDailyPct ?? 0).toFixed(1)}%`;
-        $('hist-avg-weekly-sub').textContent = tr('histKpiDailySub', { val: (s.avgWeeklyPct ?? 0).toFixed(1) });
-        $('hist-avg-monthly').textContent = `${(s.avgMonthlyPct ?? 0).toFixed(0)}%`;
-        $('hist-avg-quarter-sub').textContent = tr('histKpiMonthlySub', { val: (s.avgQuarterlyPct ?? 0).toFixed(0) });
-        $('hist-avg-yearly').textContent = `${(s.avgYearlyPct ?? 0).toFixed(0)}%`;
-        $('hist-total-sub').textContent = tr('histKpiTotalSub', { val: (s.totalSpendPct ?? 0).toFixed(1) });
+        $('hist-avg-weekly-sub').textContent = tr('histKpiDailyPaceSub', {
+            med: (habit.medianDailyPct ?? 0).toFixed(1),
+        });
+
+        const trendCard = $('hist-card-trend');
+        if (trendCard) {
+            trendCard.classList.remove('accent-red', 'accent-amber', 'accent-cyan', 'accent-green');
+            if (trend.direction === 'UP') {
+                trendCard.classList.add('accent-red');
+                $('hist-trend-val').textContent = `▲ +${Math.abs(trend.deltaPct ?? 0).toFixed(1)}%`;
+                $('hist-trend-sub').textContent = tr('histKpiTrendSub', {
+                    rec: (trend.recentAvgPct ?? 0).toFixed(1),
+                    pri: (trend.priorAvgPct ?? 0).toFixed(1),
+                });
+            } else if (trend.direction === 'DOWN') {
+                trendCard.classList.add('accent-amber');
+                $('hist-trend-val').textContent = `▼ -${Math.abs(trend.deltaPct ?? 0).toFixed(1)}%`;
+                $('hist-trend-sub').textContent = tr('histKpiTrendSub', {
+                    rec: (trend.recentAvgPct ?? 0).toFixed(1),
+                    pri: (trend.priorAvgPct ?? 0).toFixed(1),
+                });
+            } else if (trend.direction === 'STEADY') {
+                trendCard.classList.add('accent-green');
+                const signed = (trend.deltaPct ?? 0) >= 0 ? `+${(trend.deltaPct ?? 0).toFixed(1)}` : (trend.deltaPct ?? 0).toFixed(1);
+                $('hist-trend-val').textContent = `${tr('histKpiTrendSteady')} ${signed}%`;
+                $('hist-trend-sub').textContent = tr('histKpiTrendSub', {
+                    rec: (trend.recentAvgPct ?? 0).toFixed(1),
+                    pri: (trend.priorAvgPct ?? 0).toFixed(1),
+                });
+            } else {
+                trendCard.classList.add('accent-cyan');
+                $('hist-trend-val').textContent = tr('histKpiTrendNeedData');
+                $('hist-trend-sub').textContent = `${(s.avgDailyPct ?? 0).toFixed(1)}%/d`;
+            }
+        }
+
+        const habitStyleKey = habit.style === 'STEADY'
+            ? 'histHabitSteady'
+            : (habit.style === 'BALANCED' ? 'histHabitBalanced' : (habit.style === 'BURSTY' ? 'histHabitBursty' : 'histHabitNew'));
+        const habitScoreStr = habit.consistencyScore != null ? `${habit.consistencyScore}/100 · ${tr(habitStyleKey)}` : tr(habitStyleKey);
+        const habitCard = $('hist-card-habit');
+        if (habitCard) {
+            habitCard.classList.remove('accent-red', 'accent-amber', 'accent-cyan', 'accent-green');
+            habitCard.classList.add(habit.style === 'STEADY' ? 'accent-green' : (habit.style === 'BURSTY' ? 'accent-amber' : 'accent-cyan'));
+        }
+        $('hist-habit-val').textContent = habitScoreStr;
+        $('hist-habit-sub').textContent = tr('histKpiHabitSub', {
+            wks: (habit.weeklyQuotasUsed ?? (s.totalSpendPct ?? 0) / 100).toFixed(2),
+            act: r.activeDays ?? 0,
+            tot: r.totalDays ?? 0,
+        });
 
         $('hist-eff-val').textContent = `${(s.avgCycleUsedPct ?? 0).toFixed(1)}%`;
         $('hist-eff-sub').textContent = tr('histKpiEffSub', {
@@ -1725,12 +1869,14 @@
             }
         });
 
-        // History Statistic tab controls
+        // History Statistic tab controls (sync both top & inline collapsed preset groups)
         document.querySelectorAll('.hist-preset-btn').forEach((btn) => {
             btn.addEventListener('click', () => {
-                document.querySelectorAll('.hist-preset-btn').forEach((b) => b.classList.remove('active'));
-                btn.classList.add('active');
-                state.histPreset = btn.dataset.preset;
+                const preset = btn.dataset.preset;
+                document.querySelectorAll('.hist-preset-btn').forEach((b) => {
+                    b.classList.toggle('active', b.dataset.preset === preset);
+                });
+                state.histPreset = preset;
                 fetchHistoryStats();
             });
         });
