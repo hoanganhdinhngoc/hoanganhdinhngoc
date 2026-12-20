@@ -248,6 +248,19 @@
             histColPartners: 'C / G %',
             histMeanLabel: 'AVG',
             histNoData: 'No history records in selected range',
+
+            calToday: 'Today',
+            calClose: 'Close',
+            calMonths: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            calWeekdaysShort: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
+
+            histHeatmapTitle: '365-DAY ACTIVITY HEATMAP ({year})',
+            histHeatmapMeta: '{days} active days · {bursts} bursts',
+            histHeatmapLess: 'Less',
+            histHeatmapMore: 'More',
+            histHeatmapStreak: 'Streak: {curr}d · Best: {best}d',
+            histHeatmapTooltip: '{spend}% spent · {bursts} bursts · Peak 5h: {peak}%',
+            histHeatmapNoActivity: 'No activity recorded',
         },
         vi: {
             pageTitle: 'CDN || Antigravity Quota Tracker',
@@ -487,6 +500,19 @@
             histColPartners: 'C / G %',
             histMeanLabel: 'TB',
             histNoData: 'Chưa có dữ liệu lịch sử trong khoảng thời gian này',
+
+            calToday: 'Hôm nay',
+            calClose: 'Đóng',
+            calMonths: ['Th1', 'Th2', 'Th3', 'Th4', 'Th5', 'Th6', 'Th7', 'Th8', 'Th9', 'Th10', 'Th11', 'Th12'],
+            calWeekdaysShort: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'],
+
+            histHeatmapTitle: 'BẢN ĐỒ NHIỆT HOẠT ĐỘNG 365 NGÀY ({year})',
+            histHeatmapMeta: '{days} ngày hoạt động · {bursts} lượt',
+            histHeatmapLess: 'Ít',
+            histHeatmapMore: 'Nhiều',
+            histHeatmapStreak: 'Chuỗi hiện tại: {curr} ngày · Dài nhất: {best} ngày',
+            histHeatmapTooltip: 'Tiêu {spend}% · {bursts} lượt · Đỉnh 5h: {peak}%',
+            histHeatmapNoActivity: 'Không có hoạt động',
         },
     };
 

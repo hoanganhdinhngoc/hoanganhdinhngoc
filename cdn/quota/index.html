@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" />
-  <link rel="stylesheet" href="style.css?v=20261220a" />
+  <link rel="stylesheet" href="style.css?v=20261220b" />
 </head>
 <body>
   <div class="crt-scanlines" aria-hidden="true"></div>
@@ -311,8 +311,9 @@
 
     <!-- ================= TAB 3: HISTORY STATISTIC (CLOUDFLARE D1) ================= -->
     <main id="tab-history" class="dash-grid hidden">
-      <!-- Filter & Export Control Bar -->
-      <section class="col-12 section">
+      <div id="hist-filter-sentinel" aria-hidden="true"></div>
+      <!-- Filter & Export Control Bar (sticks minimized when scrolled) -->
+      <section id="hist-filter-section" class="col-12 section">
         <div class="sectionTitle">
           <span><i class="fas fa-database"></i> <span data-i18n="histTitleFilter">HISTORY FILTER & EXPORT (CLOUDFLARE D1)</span></span>
           <span id="hist-range-meta" class="mono">--</span>
@@ -326,15 +327,15 @@
             <button class="themebutton hist-preset-btn" type="button" data-preset="all" data-i18n="histPresetAll">ALL TIME</button>
           </div>
           <div class="hist-controls-row">
-            <div class="field-group hist-field">
+            <div class="field-group hist-field hist-field-date">
               <label class="field-label" for="hist-from" data-i18n="histFromLabel">From Date</label>
-              <input id="hist-from" class="nier-input mono" type="date" />
+              <input id="hist-from" class="nier-date-input" type="text" readonly />
             </div>
-            <div class="field-group hist-field">
+            <div class="field-group hist-field hist-field-date">
               <label class="field-label" for="hist-to" data-i18n="histToLabel">To Date</label>
-              <input id="hist-to" class="nier-input mono" type="date" />
+              <input id="hist-to" class="nier-date-input" type="text" readonly />
             </div>
-            <div class="field-group hist-field">
+            <div class="field-group hist-field hist-field-gran">
               <label class="field-label" for="hist-granularity" data-i18n="histGranLabel">Group By</label>
               <select id="hist-granularity" class="nier-select">
                 <option value="day" data-i18n="histGranDay">Daily</option>
@@ -426,6 +427,32 @@
             <canvas id="chart-hist-profile"></canvas>
           </div>
         </div>
+      </section>
+
+      <!-- 365-Day GitHub-Style Cyan Activity Heatmap -->
+      <section id="hist-heatmap-section" class="col-12 section">
+        <div class="sectionTitle">
+          <span><i class="fas fa-th"></i> <span id="hist-heatmap-title">365-DAY ACTIVITY HEATMAP</span></span>
+          <span id="hist-heatmap-meta" class="mono">--</span>
+        </div>
+        <div class="heatmap-wrap">
+          <div id="hist-heatmap-scroll" class="heatmap-scroll">
+            <div id="hist-heatmap-board" class="heatmap-board"></div>
+          </div>
+          <div class="heatmap-footer">
+            <span id="hist-heatmap-streak">--</span>
+            <div class="heatmap-legend">
+              <span data-i18n="histHeatmapLess">Less</span>
+              <span class="heatmap-cell hm-l0"></span>
+              <span class="heatmap-cell hm-l1"></span>
+              <span class="heatmap-cell hm-l2"></span>
+              <span class="heatmap-cell hm-l3"></span>
+              <span class="heatmap-cell hm-l4"></span>
+              <span data-i18n="histHeatmapMore">More</span>
+            </div>
+          </div>
+        </div>
+        <div id="hist-heatmap-tooltip" class="heatmap-tooltip hidden" role="tooltip"></div>
       </section>
 
       <!-- Period Breakdown Table -->
@@ -612,9 +639,9 @@ agy login --no-browser
     </div>
   </div>
 
-  <script src="i18n.js?v=20261220a"></script>
-  <script src="planner.js?v=20261220a"></script>
-  <script src="charts.js?v=20261220a"></script>
-  <script src="app.js?v=20261220a"></script>
+  <script src="i18n.js?v=20261220b"></script>
+  <script src="planner.js?v=20261220b"></script>
+  <script src="charts.js?v=20261220b"></script>
+  <script src="app.js?v=20261220b"></script>
 </body>
 </html>

@@ -145,6 +145,7 @@
                 const wasOpen = !menu.classList.contains('hidden');
                 closeAllCustomSelects();
                 if (!wasOpen) {
+                    closeAllCustomDates();
                     const tRect = trigger.getBoundingClientRect();
                     const container = trigger.closest('.popupBody');
                     const cRect = container ? container.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
@@ -213,11 +214,446 @@
         document.querySelectorAll('select.nier-select').forEach((sel) => syncCustomSelect(sel));
     }
 
+    function closeAllCustomDates() {
+        document.querySelectorAll('.nier-date-popover').forEach((p) => p.classList.add('hidden'));
+        document.querySelectorAll('.nier-date-trigger').forEach((t) => {
+            t.classList.remove('open');
+            t.setAttribute('aria-expanded', 'false');
+        });
+    }
+
+    function parseYmd(ymd) {
+        if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return null;
+        const [y, m, d] = ymd.split('-').map(Number);
+        return { y, m: m - 1, d };
+    }
+
+    function toYmd(y, m, d) {
+        return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
+    function renderDatePopover(wrap) {
+        const inputEl = wrap._input;
+        const pop = wrap._popover;
+        const stateView = wrap._view;
+        const months = I18n.DICT[state.lang]?.calMonths || I18n.DICT.en.calMonths;
+        const wds = I18n.DICT[state.lang]?.calWeekdaysShort || I18n.DICT.en.calWeekdaysShort;
+
+        const todayStr = formatLocalYmd(Date.now());
+        const selectedVal = inputEl.value;
+        const fromVal = $('hist-from')?.value || '';
+        const toVal = $('hist-to')?.value || '';
+
+        pop.innerHTML = '';
+
+        // Header
+        const header = document.createElement('div');
+        header.className = 'nier-cal-header';
+
+        const prevGroup = document.createElement('div');
+        prevGroup.className = 'nier-cal-nav-group';
+        const btnPrevY = document.createElement('button');
+        btnPrevY.type = 'button';
+        btnPrevY.className = 'nier-cal-nav';
+        btnPrevY.textContent = '«';
+        btnPrevY.onclick = (e) => { e.stopPropagation(); stateView.y -= 1; playSnd('click-sound'); renderDatePopover(wrap); };
+        const btnPrevM = document.createElement('button');
+        btnPrevM.type = 'button';
+        btnPrevM.className = 'nier-cal-nav';
+        btnPrevM.textContent = '‹';
+        btnPrevM.onclick = (e) => {
+            e.stopPropagation();
+            stateView.m -= 1;
+            if (stateView.m < 0) { stateView.m = 11; stateView.y -= 1; }
+            playSnd('click-sound');
+            renderDatePopover(wrap);
+        };
+        prevGroup.appendChild(btnPrevY);
+        prevGroup.appendChild(btnPrevM);
+
+        const title = document.createElement('span');
+        title.className = 'mono';
+        title.textContent = `${months[stateView.m]} ${stateView.y}`;
+
+        const nextGroup = document.createElement('div');
+        nextGroup.className = 'nier-cal-nav-group';
+        const btnNextM = document.createElement('button');
+        btnNextM.type = 'button';
+        btnNextM.className = 'nier-cal-nav';
+        btnNextM.textContent = '›';
+        btnNextM.onclick = (e) => {
+            e.stopPropagation();
+            stateView.m += 1;
+            if (stateView.m > 11) { stateView.m = 0; stateView.y += 1; }
+            playSnd('click-sound');
+            renderDatePopover(wrap);
+        };
+        const btnNextY = document.createElement('button');
+        btnNextY.type = 'button';
+        btnNextY.className = 'nier-cal-nav';
+        btnNextY.textContent = '»';
+        btnNextY.onclick = (e) => { e.stopPropagation(); stateView.y += 1; playSnd('click-sound'); renderDatePopover(wrap); };
+        nextGroup.appendChild(btnNextM);
+        nextGroup.appendChild(btnNextY);
+
+        header.appendChild(prevGroup);
+        header.appendChild(title);
+        header.appendChild(nextGroup);
+        pop.appendChild(header);
+
+        // Weekdays row
+        const wdRow = document.createElement('div');
+        wdRow.className = 'nier-cal-weekdays';
+        wds.forEach((wd) => {
+            const cell = document.createElement('div');
+            cell.className = 'nier-cal-wd';
+            cell.textContent = wd;
+            wdRow.appendChild(cell);
+        });
+        pop.appendChild(wdRow);
+
+        // Days grid (6 weeks = 42 cells)
+        const grid = document.createElement('div');
+        grid.className = 'nier-cal-grid';
+        const firstDow = new Date(stateView.y, stateView.m, 1).getDay();
+        const startDate = new Date(stateView.y, stateView.m, 1 - firstDow);
+
+        for (let i = 0; i < 42; i++) {
+            const d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
+            const ymd = toYmd(d.getFullYear(), d.getMonth(), d.getDate());
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nier-cal-day';
+            btn.textContent = String(d.getDate());
+
+            if (d.getMonth() !== stateView.m) btn.classList.add('is-other-month');
+            if (ymd === todayStr) btn.classList.add('is-today');
+            if (fromVal && toVal && ymd > fromVal && ymd < toVal) btn.classList.add('is-in-range');
+            if (ymd === selectedVal) btn.classList.add('is-selected');
+
+            btn.addEventListener('mouseenter', () => playSnd('hover-sound'));
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                inputEl.value = ymd;
+                inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+                playSnd('click-sound');
+                closeAllCustomDates();
+                syncAllCustomDates();
+            });
+            grid.appendChild(btn);
+        }
+        pop.appendChild(grid);
+
+        // Footer
+        const footer = document.createElement('div');
+        footer.className = 'nier-cal-footer';
+        const btnToday = document.createElement('button');
+        btnToday.type = 'button';
+        btnToday.className = 'themebutton';
+        btnToday.textContent = tr('calToday');
+        btnToday.onclick = (e) => {
+            e.stopPropagation();
+            inputEl.value = todayStr;
+            inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+            playSnd('click-sound');
+            closeAllCustomDates();
+            syncAllCustomDates();
+        };
+        const btnClose = document.createElement('button');
+        btnClose.type = 'button';
+        btnClose.className = 'themebutton';
+        btnClose.textContent = tr('calClose');
+        btnClose.onclick = (e) => {
+            e.stopPropagation();
+            playSnd('click-sound');
+            closeAllCustomDates();
+        };
+        footer.appendChild(btnToday);
+        footer.appendChild(btnClose);
+        pop.appendChild(footer);
+    }
+
+    function syncCustomDatePicker(inputEl) {
+        if (!inputEl || !inputEl.parentNode) return;
+        let wrap = inputEl.parentNode;
+        if (!wrap.classList.contains('nier-date-wrap')) {
+            wrap = document.createElement('div');
+            wrap.className = 'nier-date-wrap';
+            inputEl.parentNode.insertBefore(wrap, inputEl);
+            wrap.appendChild(inputEl);
+            inputEl.classList.add('nier-date-native');
+        }
+
+        wrap._input = inputEl;
+        const parsed = parseYmd(inputEl.value) || parseYmd(formatLocalYmd(Date.now()));
+        if (!wrap._view) {
+            wrap._view = { y: parsed.y, m: parsed.m };
+        }
+
+        let trigger = wrap._trigger;
+        let pop = wrap._popover;
+        if (!trigger) {
+            trigger = document.createElement('button');
+            trigger.type = 'button';
+            trigger.className = 'nier-date-trigger';
+            trigger.setAttribute('aria-haspopup', 'dialog');
+            trigger.setAttribute('aria-expanded', 'false');
+
+            pop = document.createElement('div');
+            pop.className = 'nier-date-popover hidden';
+            pop.setAttribute('role', 'dialog');
+
+            wrap.appendChild(trigger);
+            wrap.appendChild(pop);
+            wrap._trigger = trigger;
+            wrap._popover = pop;
+
+            trigger.addEventListener('mouseenter', () => playSnd('hover-sound'));
+            trigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const wasOpen = !pop.classList.contains('hidden');
+                closeAllCustomSelects();
+                closeAllCustomDates();
+                if (!wasOpen) {
+                    const p = parseYmd(inputEl.value) || parseYmd(formatLocalYmd(Date.now()));
+                    wrap._view = { y: p.y, m: p.m };
+                    renderDatePopover(wrap);
+                    const tRect = trigger.getBoundingClientRect();
+                    if (tRect.left + 272 > window.innerWidth) {
+                        pop.classList.add('align-right');
+                    } else {
+                        pop.classList.remove('align-right');
+                    }
+                    pop.classList.remove('hidden');
+                    trigger.classList.add('open');
+                    trigger.setAttribute('aria-expanded', 'true');
+                }
+                playSnd('click-sound');
+            });
+        }
+
+        if (!syncCustomDatePicker._docBound) {
+            syncCustomDatePicker._docBound = true;
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.nier-date-wrap')) {
+                    closeAllCustomDates();
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeAllCustomDates();
+                }
+            });
+        }
+
+        trigger.innerHTML = '';
+        const textSpan = document.createElement('span');
+        textSpan.textContent = inputEl.value || 'YYYY-MM-DD';
+        const icon = document.createElement('i');
+        icon.className = 'far fa-calendar-alt';
+        icon.setAttribute('aria-hidden', 'true');
+        trigger.appendChild(textSpan);
+        trigger.appendChild(icon);
+    }
+
+    function syncAllCustomDates() {
+        document.querySelectorAll('input.nier-date-input').forEach((inp) => syncCustomDatePicker(inp));
+    }
+
+    function initStickyHistoryFilter() {
+        const topbar = document.querySelector('.topbar');
+        const sentinel = $('hist-filter-sentinel');
+        const section = $('hist-filter-section');
+        if (!topbar || !sentinel || !section) return;
+
+        const updateTopbarH = () => {
+            const h = Math.round(topbar.getBoundingClientRect().height);
+            document.documentElement.style.setProperty('--topbar-h', `${h}px`);
+        };
+        updateTopbarH();
+        if (typeof ResizeObserver !== 'undefined') {
+            new ResizeObserver(updateTopbarH).observe(topbar);
+        }
+        window.addEventListener('resize', updateTopbarH, { passive: true });
+
+        let isStuck = false;
+        const onScroll = () => {
+            if (state.activeTab !== 'history') {
+                if (isStuck) {
+                    isStuck = false;
+                    section.classList.remove('is-stuck');
+                }
+                return;
+            }
+            const topH = Math.round(topbar.getBoundingClientRect().height);
+            const rect = sentinel.getBoundingClientRect();
+            if (!isStuck && rect.top <= topH - 2) {
+                isStuck = true;
+                section.classList.add('is-stuck');
+            } else if (isStuck && rect.top > topH + 40) {
+                isStuck = false;
+                section.classList.remove('is-stuck');
+            }
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll, { passive: true });
+    }
+
+    function renderHistoryHeatmap(heatmap) {
+        const board = $('hist-heatmap-board');
+        const titleEl = $('hist-heatmap-title');
+        const metaEl = $('hist-heatmap-meta');
+        const streakEl = $('hist-heatmap-streak');
+        const tooltip = $('hist-heatmap-tooltip');
+        const scroller = $('hist-heatmap-scroll');
+        if (!board || !heatmap) return;
+
+        const year = heatmap.year || new Date().getFullYear();
+        titleEl.textContent = tr('histHeatmapTitle', { year });
+        metaEl.textContent = tr('histHeatmapMeta', {
+            days: heatmap.activeDays ?? 0,
+            bursts: heatmap.totalBursts ?? 0,
+        });
+        streakEl.textContent = tr('histHeatmapStreak', {
+            curr: heatmap.currentStreak ?? 0,
+            best: heatmap.longestStreak ?? 0,
+        });
+
+        const dayMap = new Map();
+        for (const d of heatmap.days || []) {
+            dayMap.set(d.date, d);
+        }
+
+        const months = I18n.DICT[state.lang]?.calMonths || I18n.DICT.en.calMonths;
+        const wds = I18n.DICT[state.lang]?.calWeekdaysShort || I18n.DICT.en.calWeekdaysShort;
+
+        const jan1 = new Date(year, 0, 1);
+        const dec31 = new Date(year, 11, 31);
+        const startPad = jan1.getDay(); // 0=Sun..6=Sat
+        const totalDaysInYear = Math.round((dec31 - jan1) / 86400000) + 1;
+        const totalCells = Math.ceil((startPad + totalDaysInYear) / 7) * 7;
+        const totalWeeks = totalCells / 7;
+
+        board.innerHTML = '';
+
+        // Month labels row aligned by week column
+        const monthsRow = document.createElement('div');
+        monthsRow.className = 'heatmap-months';
+        monthsRow.style.gridTemplateColumns = `repeat(${totalWeeks}, ${window.innerWidth < 768 ? '11px' : '13px'})`;
+
+        const monthCols = new Map();
+        for (let i = 0; i < totalDaysInYear; i++) {
+            const d = new Date(year, 0, 1 + i);
+            if (d.getDate() === 1) {
+                const weekIdx = Math.floor((startPad + i) / 7);
+                monthCols.set(weekIdx, months[d.getMonth()]);
+            }
+        }
+        for (let w = 0; w < totalWeeks; w++) {
+            const lbl = document.createElement('span');
+            lbl.className = 'heatmap-month-label';
+            lbl.textContent = monthCols.get(w) || '';
+            monthsRow.appendChild(lbl);
+        }
+        board.appendChild(monthsRow);
+
+        // Weekday labels column (show Mon, Wed, Fri)
+        const wdCol = document.createElement('div');
+        wdCol.className = 'heatmap-weekdays';
+        for (let r = 0; r < 7; r++) {
+            const lbl = document.createElement('span');
+            lbl.textContent = (r === 1 || r === 3 || r === 5) ? wds[r] : '';
+            wdCol.appendChild(lbl);
+        }
+        board.appendChild(wdCol);
+
+        // Cells grid
+        const grid = document.createElement('div');
+        grid.className = 'heatmap-grid';
+
+        const showTooltip = (cellEl, info, ymd) => {
+            if (!tooltip) return;
+            const body = info && info.level > 0
+                ? tr('histHeatmapTooltip', {
+                    spend: (info.spendPct ?? 0).toFixed(1),
+                    bursts: info.bursts ?? 0,
+                    peak: (info.peak5hPct ?? 0).toFixed(1),
+                })
+                : tr('histHeatmapNoActivity');
+            tooltip.innerHTML = `<strong>${ymd}</strong><br/>${body}`;
+            tooltip.classList.remove('hidden');
+            const rect = cellEl.getBoundingClientRect();
+            const ttW = tooltip.offsetWidth || 180;
+            const ttH = tooltip.offsetHeight || 42;
+            let left = rect.left + rect.width / 2 - ttW / 2;
+            left = Math.max(8, Math.min(window.innerWidth - ttW - 8, left));
+            let top = rect.top - ttH - 8;
+            if (top < 8) top = rect.bottom + 8;
+            tooltip.style.left = `${left}px`;
+            tooltip.style.top = `${top}px`;
+        };
+
+        const hideTooltip = () => {
+            if (tooltip) tooltip.classList.add('hidden');
+            grid.querySelectorAll('.heatmap-cell.is-active').forEach((el) => el.classList.remove('is-active'));
+        };
+
+        for (let cellIdx = 0; cellIdx < totalCells; cellIdx++) {
+            const dayOffset = cellIdx - startPad;
+            const cell = document.createElement('button');
+            cell.type = 'button';
+
+            if (dayOffset < 0 || dayOffset >= totalDaysInYear) {
+                cell.className = 'heatmap-cell is-empty';
+                cell.tabIndex = -1;
+                grid.appendChild(cell);
+                continue;
+            }
+
+            const d = new Date(year, 0, 1 + dayOffset);
+            const ymd = toYmd(d.getFullYear(), d.getMonth(), d.getDate());
+            const info = dayMap.get(ymd);
+            const level = info ? Math.min(4, Math.max(0, info.level || 0)) : 0;
+
+            cell.className = `heatmap-cell hm-l${level}`;
+            cell.setAttribute('aria-label', `${ymd}`);
+
+            cell.addEventListener('mouseenter', () => showTooltip(cell, info, ymd));
+            cell.addEventListener('mouseleave', hideTooltip);
+            cell.addEventListener('click', (e) => {
+                e.stopPropagation();
+                playSnd('click-sound');
+                grid.querySelectorAll('.heatmap-cell.is-active').forEach((el) => el.classList.remove('is-active'));
+                cell.classList.add('is-active');
+                showTooltip(cell, info, ymd);
+            });
+
+            grid.appendChild(cell);
+        }
+        board.appendChild(grid);
+
+        if (!renderHistoryHeatmap._docBound) {
+            renderHistoryHeatmap._docBound = true;
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.heatmap-cell')) hideTooltip();
+            });
+            window.addEventListener('scroll', hideTooltip, { passive: true });
+        }
+
+        // Scroll mobile view toward right/latest month if viewing current year
+        if (scroller && window.innerWidth < 768 && year === new Date().getFullYear()) {
+            requestAnimationFrame(() => {
+                scroller.scrollLeft = scroller.scrollWidth;
+            });
+        }
+    }
+
     function applyLanguage(lang) {
         state.lang = lang === 'vi' ? 'vi' : 'en';
         localStorage.setItem(STORAGE_KEYS.lang, state.lang);
         I18n.applyStaticI18n(state.lang);
         syncAllCustomSelects();
+        syncAllCustomDates();
         if (state.snapshot) renderAll();
         if (state.histData) renderHistoryTab();
     }
@@ -866,6 +1302,11 @@
         $('tab-google').classList.toggle('hidden', tabName !== 'google');
         $('tab-others').classList.toggle('hidden', tabName !== 'others');
         $('tab-history').classList.toggle('hidden', tabName !== 'history');
+        closeAllCustomSelects();
+        closeAllCustomDates();
+        if (tabName !== 'history') {
+            $('hist-filter-section')?.classList.remove('is-stuck');
+        }
         if (tabName === 'history' && !state.histData) {
             fetchHistoryStats();
         }
@@ -907,6 +1348,7 @@
             state.histData = data;
             $('hist-from').value = data.range.from;
             $('hist-to').value = data.range.to;
+            syncAllCustomDates();
             renderHistoryTab();
         } catch (err) {
             $('hist-range-meta').textContent = tr('histError');
@@ -1056,6 +1498,11 @@
                     })),
                 });
             }
+        }
+
+        // 365-Day Activity Heatmap
+        if (data.heatmap) {
+            renderHistoryHeatmap(data.heatmap);
         }
 
         // Period Breakdown Table
@@ -1328,6 +1775,8 @@
         const thirtyAgoStr = formatLocalYmd(Date.now() - 29 * 86400000);
         if ($('hist-from')) $('hist-from').value = thirtyAgoStr;
         if ($('hist-to')) $('hist-to').value = todayStr;
+        syncAllCustomDates();
+        initStickyHistoryFilter();
 
         state.charts.weekly = new window.NieRLineChart($('chart-weekly'));
         state.charts.fiveHour = new window.NieRLineChart($('chart-5h'));

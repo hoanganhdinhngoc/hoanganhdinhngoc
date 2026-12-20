@@ -184,8 +184,16 @@ export async function onRequest(context) {
         toYmd = tmp;
     }
 
-    // Query daily stats, weekly cycles, and snapshots for hourly profile within [fromYmd, toYmd]
-    const [dailyRes, cyclesRes, snapsRes] = await db.batch([
+    // Determine 365-day heatmap year (from ?year=YYYY or end date of filter)
+    const yearParam = Number(url.searchParams.get('year'));
+    const heatmapYear = (Number.isInteger(yearParam) && yearParam >= 2020 && yearParam <= 2100)
+        ? yearParam
+        : Number(toYmd.slice(0, 4));
+    const yearStart = `${heatmapYear}-01-01`;
+    const yearEnd = `${heatmapYear}-12-31`;
+
+    // Query daily stats, weekly cycles, snapshots for hourly profile, and full-year heatmap data
+    const [dailyRes, cyclesRes, snapsRes, yearDailyRes, yearBurstsRes] = await db.batch([
         db.prepare(
             `SELECT date_ymd, spend_pct, end_week_used, peak_5h_used, burst_hits_85, claude_spend_pct, gpt_spend_pct, samples_count
              FROM daily_stats
@@ -204,11 +212,32 @@ export async function onRequest(context) {
              WHERE date_ymd BETWEEN ? AND ?
              ORDER BY ts_ms ASC`
         ).bind(fromYmd, toYmd),
+        db.prepare(
+            `SELECT date_ymd, spend_pct, peak_5h_used, samples_count
+             FROM daily_stats
+             WHERE date_ymd BETWEEN ? AND ?
+             ORDER BY date_ymd ASC`
+        ).bind(yearStart, yearEnd),
+        db.prepare(
+            `WITH ordered AS (
+               SELECT date_ymd, google_week_used, google_5h_used,
+                 LAG(google_week_used) OVER (ORDER BY ts_ms) AS prev_w,
+                 LAG(google_5h_used) OVER (ORDER BY ts_ms) AS prev_5h
+               FROM quota_snapshots
+               WHERE date_ymd BETWEEN ? AND ?
+             )
+             SELECT date_ymd,
+               SUM(CASE WHEN (google_week_used > prev_w + 0.01) OR (google_5h_used > prev_5h + 0.01) THEN 1 ELSE 0 END) AS active_bursts
+             FROM ordered
+             GROUP BY date_ymd`
+        ).bind(yearStart, yearEnd),
     ]);
 
     const dailyRows = dailyRes?.results || [];
     const cycleRows = cyclesRes?.results || [];
     const snapRows = snapsRes?.results || [];
+    const yearDailyRows = yearDailyRes?.results || [];
+    const yearBurstRows = yearBurstsRes?.results || [];
 
     // Aggregate core summary metrics
     let totalSpendPct = 0;
@@ -365,6 +394,91 @@ export async function onRequest(context) {
     const totalDays = diffDaysInclusive(fromYmd, toYmd);
     const avgDailyPct = activeDays > 0 ? totalSpendPct / activeDays : 0;
 
+    // Build 365-day heatmap data for heatmapYear
+    const burstMap = new Map();
+    for (const row of yearBurstRows) {
+        burstMap.set(row.date_ymd, Number(row.active_bursts) || 0);
+    }
+    const hmDayMap = new Map();
+    for (const row of yearDailyRows) {
+        const spend = round2(row.spend_pct);
+        const bursts = burstMap.get(row.date_ymd) || 0;
+        const peak5h = round2(row.peak_5h_used);
+        let level = 0;
+        if (spend <= 0 && bursts === 0) level = 0;
+        else if (spend <= 6 && bursts <= 5) level = 1;
+        else if (spend <= 16) level = 2;
+        else if (spend <= 32) level = 3;
+        else level = 4;
+        hmDayMap.set(row.date_ymd, {
+            date: row.date_ymd,
+            spendPct: spend,
+            bursts,
+            peak5hPct: peak5h,
+            samples: Number(row.samples_count) || 0,
+            level,
+        });
+    }
+    // Include burst-only days not present in daily_stats (if any)
+    for (const [dt, bursts] of burstMap.entries()) {
+        if (!hmDayMap.has(dt) && bursts > 0) {
+            hmDayMap.set(dt, {
+                date: dt,
+                spendPct: 0,
+                bursts,
+                peak5hPct: 0,
+                samples: 0,
+                level: bursts <= 5 ? 1 : 2,
+            });
+        }
+    }
+
+    const heatmapDays = Array.from(hmDayMap.values()).sort((a, b) => a.date.localeCompare(b.date));
+    const hmActiveDays = heatmapDays.filter((d) => d.level > 0).length;
+    const hmTotalBursts = heatmapDays.reduce((acc, d) => acc + d.bursts, 0);
+    const hmTotalSpendPct = round2(heatmapDays.reduce((acc, d) => acc + d.spendPct, 0));
+
+    // Calculate longest streak and current streak within heatmapYear
+    let longestStreak = 0;
+    let runningStreak = 0;
+    let curDate = yearStart;
+    const streakEnd = yearEnd < todayYmd ? yearEnd : todayYmd;
+    while (curDate <= streakEnd) {
+        const entry = hmDayMap.get(curDate);
+        if (entry && entry.level > 0) {
+            runningStreak += 1;
+            if (runningStreak > longestStreak) longestStreak = runningStreak;
+        } else {
+            runningStreak = 0;
+        }
+        curDate = shiftYmd(curDate, 1);
+    }
+
+    let currentStreak = 0;
+    let backDate = streakEnd;
+    if (backDate >= yearStart && !(hmDayMap.get(backDate)?.level > 0)) {
+        backDate = shiftYmd(backDate, -1);
+    }
+    while (backDate >= yearStart) {
+        const entry = hmDayMap.get(backDate);
+        if (entry && entry.level > 0) {
+            currentStreak += 1;
+            backDate = shiftYmd(backDate, -1);
+        } else {
+            break;
+        }
+    }
+
+    const heatmap = {
+        year: heatmapYear,
+        activeDays: hmActiveDays,
+        totalBursts: hmTotalBursts,
+        totalSpendPct: hmTotalSpendPct,
+        longestStreak,
+        currentStreak,
+        days: heatmapDays,
+    };
+
     const payload = {
         ok: true,
         serverTime: new Date().toISOString(),
@@ -405,6 +519,7 @@ export async function onRequest(context) {
         cycles,
         byWeekday,
         byHour,
+        heatmap,
     };
 
     if (exportFmt === 'json') {
