@@ -549,12 +549,14 @@
                 monthCols.set(weekIdx, months[d.getMonth()]);
             }
         }
-        for (let w = 0; w < totalWeeks; w++) {
+        monthCols.forEach((label, weekIdx) => {
             const lbl = document.createElement('span');
             lbl.className = 'heatmap-month-label';
-            lbl.textContent = monthCols.get(w) || '';
+            lbl.style.gridColumn = String(weekIdx + 1);
+            lbl.style.gridRow = '1';
+            lbl.textContent = label;
             monthsRow.appendChild(lbl);
-        }
+        });
         board.appendChild(monthsRow);
 
         // Weekday labels column (show Mon, Wed, Fri)

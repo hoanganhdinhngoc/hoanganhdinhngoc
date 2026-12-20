@@ -280,9 +280,9 @@ input[type="number"]::-webkit-inner-spin-button {
   top: 0;
   z-index: 120;
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   padding: 8px 14px;
   margin-bottom: 12px;
   background: var(--nier-panel-solid);
@@ -1218,7 +1218,6 @@ input[type="number"]::-webkit-inner-spin-button {
 .heatmap-months {
   grid-column: 2;
   display: grid;
-  grid-auto-flow: column;
   gap: 3px;
   font-family: var(--font-mono);
   font-size: 9.5px;
@@ -1231,6 +1230,7 @@ input[type="number"]::-webkit-inner-spin-button {
 .heatmap-month-label {
   white-space: nowrap;
   overflow: visible;
+  width: 0;
 }
 
 .heatmap-weekdays {
@@ -1637,7 +1637,7 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 
 /* ---------------- Responsive / Ultra-Compact Mobile (< 768px) ---------------- */
-@media (max-width: 1140px) {
+@media (max-width: 1240px) {
   .topbar {
     display: flex;
     flex-wrap: wrap;
@@ -1821,6 +1821,11 @@ input[type="number"]::-webkit-inner-spin-button {
 
   .heatmap-wrap {
     padding: 9px 10px;
+  }
+
+  .heatmap-months {
+    gap: 2.5px;
+    font-size: 8.5px;
   }
 
   .heatmap-weekdays {
