@@ -12,7 +12,7 @@
 - [x] **Phase 1:** Provision Cloudflare D1 (`quota-history-db`), create tables & indexes, bind `QUOTA_DB` to Pages project `hoanganhdinhngoc` (both `production` & `preview`, preserving `MANGA_BUCKET`, `QUOTA_KV`, `QUOTA_SYNC_SECRET`), backfill existing snapshots from `QUOTA_KV` (`quota:history` — 923 snapshots / 5 days / 1 cycle) into D1, update this file with `database_id`, commit & push checkpoint.
 - [x] **Phase 2:** Add non-fatal D1 dual-write to `functions/api/quota.js` (keeping `GET /api/quota` strictly KV-only for 0 D1 reads during 30s live polling), create `functions/api/quota/stats.js` (`GET /api/quota/stats`), run Node.js unit tests with mocked D1/KV, update checklist, commit & push checkpoint.
 - [x] **Phase 3:** Build **`HISTORY STATISTIC`** tab UI (`cdn/quota/i18n.js`, `cdn/quota/charts.js` adding `NieRBarChart`, `cdn/quota/index.html`, `cdn/quota/style.css`, `cdn/quota/app.js`) with NieR theme, custom NieR dropdowns (`syncCustomSelect`), NieR date inputs, presets (`7D`, `30D`, `90D`, `1Y`, `ALL`), Export CSV/JSON, English default + Vietnamese i18n, Desktop & Mobile responsive containment, bump cache-buster `?v=20261220a`.
-- [ ] **Phase 4:** Mark all phases `[x]`, commit & push final code to `origin/main`, wait for Cloudflare Pages deployment (`hoanganhdinhngoc`) to succeed, verify live `GET /api/quota/stats?preset=all` and live browser checks on Desktop (`1440×900`) and Mobile (`390×844`).
+- [x] **Phase 4:** Mark all phases `[x]`, commit & push final code to `origin/main`, wait for Cloudflare Pages deployment (`hoanganhdinhngoc`) to succeed, verify live `GET /api/quota/stats?preset=all` and live browser checks on Desktop (`1440×900`) and Mobile (`390×844`).
 
 ---
 
