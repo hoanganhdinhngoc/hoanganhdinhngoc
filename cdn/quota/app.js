@@ -539,7 +539,7 @@
         // Month labels row aligned by week column
         const monthsRow = document.createElement('div');
         monthsRow.className = 'heatmap-months';
-        monthsRow.style.gridTemplateColumns = `repeat(${totalWeeks}, ${window.innerWidth < 768 ? '11px' : '13px'})`;
+        monthsRow.style.gridTemplateColumns = `repeat(${totalWeeks}, var(--hm-cell))`;
 
         const monthCols = new Map();
         for (let i = 0; i < totalDaysInYear; i++) {
