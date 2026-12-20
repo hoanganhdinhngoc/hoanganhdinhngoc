@@ -367,5 +367,266 @@
         }
     }
 
+    class NieRBarChart {
+        constructor(canvas, options = {}) {
+            this.canvas = canvas;
+            this.ctx = canvas.getContext('2d');
+            this.options = options;
+            this.data = null;
+            this.hoverIdx = -1;
+            this.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+            this._boundResize = () => this.draw();
+            this._setupEvents();
+        }
+
+        _setupEvents() {
+            if (typeof ResizeObserver !== 'undefined') {
+                this._ro = new ResizeObserver(() => {
+                    if (this._rafId) cancelAnimationFrame(this._rafId);
+                    this._rafId = requestAnimationFrame(() => this.draw());
+                });
+                this._ro.observe(this.canvas.parentElement || this.canvas);
+            } else {
+                window.addEventListener('resize', this._boundResize);
+            }
+
+            const handleMove = (clientX) => {
+                if (!this.data || !Array.isArray(this.data.bars) || !this.data.bars.length) return;
+                const rect = this.canvas.getBoundingClientRect();
+                if (!rect.width) return;
+                const relX = clientX - rect.left;
+                const padL = rect.width < 440 ? 36 : 44;
+                const padR = rect.width < 440 ? 10 : 16;
+                const plotW = Math.max(40, rect.width - padL - padR);
+                if (relX < padL || relX > padL + plotW) {
+                    this.hoverIdx = -1;
+                } else {
+                    const idx = Math.floor(((relX - padL) / plotW) * this.data.bars.length);
+                    this.hoverIdx = Math.max(0, Math.min(this.data.bars.length - 1, idx));
+                }
+                this.draw();
+            };
+
+            this.canvas.addEventListener('mousemove', (e) => handleMove(e.clientX));
+            this.canvas.addEventListener('mouseleave', () => {
+                this.hoverIdx = -1;
+                this.draw();
+            });
+            this.canvas.addEventListener('touchstart', (e) => {
+                if (e.touches && e.touches[0]) handleMove(e.touches[0].clientX);
+            }, { passive: true });
+            this.canvas.addEventListener('touchmove', (e) => {
+                if (e.touches && e.touches[0]) handleMove(e.touches[0].clientX);
+            }, { passive: true });
+            this.canvas.addEventListener('touchend', () => {
+                setTimeout(() => {
+                    this.hoverIdx = -1;
+                    this.draw();
+                }, 1400);
+            });
+        }
+
+        setData(data) {
+            this.data = data;
+            this.draw();
+        }
+
+        _getThemePalette() {
+            const cs = getComputedStyle(document.documentElement);
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            return {
+                ink: cs.getPropertyValue('--nier-dark').trim() || (isDark ? '#d3cebb' : '#4b4340'),
+                inkSoft: cs.getPropertyValue('--ink-soft').trim() || (isDark ? 'rgba(211,206,187,0.65)' : 'rgba(75,67,64,0.62)'),
+                grid: isDark ? 'rgba(211,206,187,0.14)' : 'rgba(75,67,64,0.14)',
+                textInvert: cs.getPropertyValue('--nier-text-light').trim() || (isDark ? '#201e1d' : '#d3cebb'),
+                green: cs.getPropertyValue('--best-green').trim() || '#4E7A45',
+                cyan: cs.getPropertyValue('--brilliant-cyan').trim() || '#2B8C84',
+                amber: cs.getPropertyValue('--inacc-amber').trim() || '#B88A2D',
+                red: cs.getPropertyValue('--alert-red').trim() || '#B83A2D',
+            };
+        }
+
+        draw() {
+            const canvas = this.canvas;
+            const parent = canvas.parentElement;
+            if (!parent) return;
+
+            const width = parent.clientWidth;
+            const height = parent.clientHeight;
+            if (width <= 10 || height <= 10) return;
+
+            this.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+            const targetW = Math.floor(width * this.dpr);
+            const targetH = Math.floor(height * this.dpr);
+            if (canvas.width !== targetW || canvas.height !== targetH) {
+                canvas.width = targetW;
+                canvas.height = targetH;
+            }
+
+            const ctx = this.ctx;
+            ctx.save();
+            ctx.scale(this.dpr, this.dpr);
+            ctx.clearRect(0, 0, width, height);
+
+            const pal = this._getThemePalette();
+            const bars = this.data?.bars || [];
+            if (!bars.length) {
+                ctx.fillStyle = pal.inkSoft;
+                ctx.font = '600 12px Montserrat, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(this.data?.emptyText || 'No history data yet', width / 2, height / 2);
+                ctx.restore();
+                return;
+            }
+
+            const isCompact = width < 440;
+            const pad = {
+                top: 14,
+                right: isCompact ? 10 : 16,
+                bottom: isCompact ? 24 : 26,
+                left: isCompact ? 36 : 44,
+            };
+            const plotW = Math.max(40, width - pad.left - pad.right);
+            const plotH = Math.max(40, height - pad.top - pad.bottom);
+
+            const rawMax = Math.max(
+                this.data?.maxY || 0,
+                this.data?.meanValue || 0,
+                ...bars.map((b) => Number(b.value) || 0)
+            );
+            const maxY = this.data?.fixedMaxY || Math.max(10, Math.ceil(rawMax * 1.15 / 10) * 10);
+            const toY = (v) => pad.top + (1 - Math.min(maxY, Math.max(0, v)) / maxY) * plotH;
+
+            // Optional target band (e.g. 95-100%)
+            if (this.data?.targetBand) {
+                const [low, high] = this.data.targetBand;
+                ctx.fillStyle = 'rgba(78, 122, 69, 0.16)';
+                ctx.fillRect(pad.left, toY(high), plotW, Math.max(1, toY(low) - toY(high)));
+                ctx.strokeStyle = 'rgba(78, 122, 69, 0.5)';
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(pad.left, toY(low));
+                ctx.lineTo(pad.left + plotW, toY(low));
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // Y Gridlines
+            ctx.font = `600 ${isCompact ? 9 : 10}px "JetBrains Mono", monospace`;
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            const tickSteps = 4;
+            for (let i = 0; i <= tickSteps; i++) {
+                const val = (maxY * i) / tickSteps;
+                const py = toY(val);
+                ctx.strokeStyle = pal.grid;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(pad.left, py);
+                ctx.lineTo(pad.left + plotW, py);
+                ctx.stroke();
+                ctx.fillStyle = pal.inkSoft;
+                const unit = this.data?.unit ?? '%';
+                ctx.fillText(`${val >= 100 ? Math.round(val) : val.toFixed(val % 1 === 0 ? 0 : 1)}${unit}`, pad.left - 5, py);
+            }
+
+            // Plot border
+            ctx.strokeStyle = pal.inkSoft;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(pad.left, pad.top, plotW, plotH);
+
+            // Bars
+            const slotW = plotW / bars.length;
+            const barW = Math.max(4, Math.min(48, slotW * 0.66));
+            const labelSkip = Math.max(1, Math.ceil(bars.length / (isCompact ? 6 : 12)));
+
+            bars.forEach((b, idx) => {
+                const val = Number(b.value) || 0;
+                const cx = pad.left + slotW * idx + slotW / 2;
+                const bx = cx - barW / 2;
+                const by = toY(val);
+                const bh = Math.max(1, pad.top + plotH - by);
+
+                const isHovered = idx === this.hoverIdx;
+                ctx.fillStyle = b.color || (isHovered ? pal.cyan : pal.ink);
+                ctx.globalAlpha = isHovered ? 1 : 0.86;
+                ctx.fillRect(bx, by, barW, bh);
+                ctx.globalAlpha = 1;
+
+                if (isHovered) {
+                    ctx.strokeStyle = pal.ink;
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeRect(bx, by, barW, bh);
+                }
+
+                if (idx % labelSkip === 0 || idx === bars.length - 1) {
+                    ctx.fillStyle = pal.inkSoft;
+                    ctx.font = `600 ${isCompact ? 8.5 : 9.5}px "JetBrains Mono", monospace`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'top';
+                    ctx.fillText(String(b.label || ''), cx, pad.top + plotH + 5);
+                }
+            });
+
+            // Horizontal Mean dashed line
+            if (this.data?.meanValue != null && this.data.meanValue > 0) {
+                const my = toY(this.data.meanValue);
+                ctx.save();
+                ctx.strokeStyle = pal.cyan;
+                ctx.lineWidth = 1.8;
+                ctx.setLineDash([5, 3]);
+                ctx.beginPath();
+                ctx.moveTo(pad.left, my);
+                ctx.lineTo(pad.left + plotW, my);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = pal.cyan;
+                ctx.font = `700 ${isCompact ? 8.5 : 9.5}px "JetBrains Mono", monospace`;
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'bottom';
+                const unit = this.data?.unit ?? '%';
+                ctx.fillText(`${this.data.meanLabel || 'AVG'} ${this.data.meanValue.toFixed(1)}${unit}`, pad.left + plotW - 4, Math.max(pad.top + 11, my - 2));
+                ctx.restore();
+            }
+
+            // Hover Tooltip
+            if (this.hoverIdx >= 0 && bars[this.hoverIdx]) {
+                const b = bars[this.hoverIdx];
+                const cx = pad.left + slotW * this.hoverIdx + slotW / 2;
+                const boxW = isCompact ? 150 : 180;
+                const subLines = b.sub ? [b.sub] : [];
+                const boxH = 38 + subLines.length * 14;
+                let bx = cx + 10;
+                if (bx + boxW > width - 6) bx = cx - boxW - 10;
+                if (bx < pad.left) bx = pad.left + 4;
+                const by = pad.top + 6;
+
+                ctx.fillStyle = pal.ink;
+                ctx.fillRect(bx, by, boxW, boxH);
+                ctx.strokeStyle = pal.textInvert;
+                ctx.lineWidth = 1;
+                ctx.strokeRect(bx + 0.5, by + 0.5, boxW - 1, boxH - 1);
+
+                ctx.fillStyle = pal.textInvert;
+                ctx.font = '700 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                ctx.fillText(String(b.title || b.label || ''), bx + 8, by + 6);
+
+                const unit = this.data?.unit ?? '%';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.fillText(`${(Number(b.value) || 0).toFixed(2)}${unit}`, bx + 8, by + 20);
+
+                subLines.forEach((line, i) => {
+                    ctx.font = '400 9.5px "JetBrains Mono", monospace';
+                    ctx.fillText(line, bx + 8, by + 35 + i * 14);
+                });
+            }
+
+            ctx.restore();
+        }
+    }
+
     root.NieRLineChart = NieRLineChart;
+    root.NieRBarChart = NieRBarChart;
 }(typeof self !== 'undefined' ? self : this));

@@ -219,6 +219,7 @@
         I18n.applyStaticI18n(state.lang);
         syncAllCustomSelects();
         if (state.snapshot) renderAll();
+        if (state.histData) renderHistoryTab();
     }
 
     function loadSettings() {
@@ -864,9 +865,220 @@
         });
         $('tab-google').classList.toggle('hidden', tabName !== 'google');
         $('tab-others').classList.toggle('hidden', tabName !== 'others');
+        $('tab-history').classList.toggle('hidden', tabName !== 'history');
+        if (tabName === 'history' && !state.histData) {
+            fetchHistoryStats();
+        }
         requestAnimationFrame(() => {
             Object.values(state.charts).forEach(c => c && c.draw());
         });
+    }
+
+    function getStatsApiUrl() {
+        const base = getApiUrl().replace(/\/+$/, '');
+        return `${base}/stats`;
+    }
+
+    function formatLocalYmd(ms = Date.now()) {
+        const d = new Date(ms);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    async function fetchHistoryStats() {
+        const gran = $('hist-granularity')?.value || 'day';
+        const preset = state.histPreset || '';
+        const params = new URLSearchParams();
+        params.set('granularity', gran);
+        if (preset && preset !== 'custom') {
+            params.set('preset', preset);
+        } else {
+            const fromVal = $('hist-from').value;
+            const toVal = $('hist-to').value;
+            if (fromVal) params.set('from', fromVal);
+            if (toVal) params.set('to', toVal);
+        }
+
+        $('hist-range-meta').textContent = tr('histLoading');
+        try {
+            const res = await fetch(`${getStatsApiUrl()}?${params.toString()}`, { cache: 'no-store' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            if (!data || !data.ok) throw new Error(data?.error || 'Invalid stats response');
+            state.histData = data;
+            $('hist-from').value = data.range.from;
+            $('hist-to').value = data.range.to;
+            renderHistoryTab();
+        } catch (err) {
+            $('hist-range-meta').textContent = tr('histError');
+            console.error('History stats error:', err);
+        }
+    }
+
+    function downloadHistoryExport(fmt) {
+        const gran = $('hist-granularity')?.value || 'day';
+        const params = new URLSearchParams();
+        params.set('granularity', gran);
+        params.set('export', fmt);
+        if (state.histPreset && state.histPreset !== 'custom') {
+            params.set('preset', state.histPreset);
+        } else {
+            if ($('hist-from').value) params.set('from', $('hist-from').value);
+            if ($('hist-to').value) params.set('to', $('hist-to').value);
+        }
+        window.open(`${getStatsApiUrl()}?${params.toString()}`, '_blank');
+    }
+
+    function renderHistoryTab() {
+        const data = state.histData;
+        if (!data) return;
+
+        const r = data.range || {};
+        const s = data.summary || {};
+        const wdList = I18n.DICT[state.lang]?.weekdays || I18n.DICT.en.weekdays;
+
+        $('hist-range-meta').textContent = tr('histRangeMeta', {
+            days: r.activeDays ?? 0,
+            snaps: r.totalSnapshots ?? 0,
+        });
+
+        // 6 Core KPI Cards
+        $('hist-avg-daily').textContent = `${(s.avgDailyPct ?? 0).toFixed(1)}%`;
+        $('hist-avg-weekly-sub').textContent = tr('histKpiDailySub', { val: (s.avgWeeklyPct ?? 0).toFixed(1) });
+        $('hist-avg-monthly').textContent = `${(s.avgMonthlyPct ?? 0).toFixed(0)}%`;
+        $('hist-avg-quarter-sub').textContent = tr('histKpiMonthlySub', { val: (s.avgQuarterlyPct ?? 0).toFixed(0) });
+        $('hist-avg-yearly').textContent = `${(s.avgYearlyPct ?? 0).toFixed(0)}%`;
+        $('hist-total-sub').textContent = tr('histKpiTotalSub', { val: (s.totalSpendPct ?? 0).toFixed(1) });
+
+        $('hist-eff-val').textContent = `${(s.avgCycleUsedPct ?? 0).toFixed(1)}%`;
+        $('hist-eff-sub').textContent = tr('histKpiEffSub', {
+            left: (s.avgCycleLeftoverPct ?? 0).toFixed(1),
+            opt: s.cyclesOptimal ?? 0,
+            tot: s.cyclesTotal ?? 0,
+        });
+
+        const peakDayStr = s.peakDay?.date ? `${s.peakDay.date.slice(5)} (${s.peakDay.spendPct.toFixed(1)}%)` : '--';
+        const peakWdStr = s.peakWeekday?.dayOfWeek != null ? wdList[s.peakWeekday.dayOfWeek] : '--';
+        const peakHrStr = s.peakHour?.hour != null ? `${String(s.peakHour.hour).padStart(2, '0')}:00` : '--';
+        $('hist-peak-val').textContent = peakWdStr;
+        $('hist-peak-sub').textContent = tr('histKpiPeakSub', { day: peakDayStr, hr: peakHrStr });
+
+        $('hist-burst-val').textContent = tr('histBurstHitsVal', { n: s.totalBurstHits85 ?? 0 });
+        $('hist-partners-sub').textContent = tr('histKpiPartnersSub', {
+            c: (s.partnerTotals?.claudeSpendPct ?? 0).toFixed(1),
+            g: (s.partnerTotals?.gptSpendPct ?? 0).toFixed(1),
+        });
+
+        // Main History Trend Chart
+        if (state.charts.histTrend) {
+            const buckets = data.buckets || [];
+            const meanVal = buckets.length > 0
+                ? buckets.reduce((a, b) => a + (b.spendPct || 0), 0) / buckets.length
+                : 0;
+            state.charts.histTrend.setData({
+                emptyText: tr('histNoData'),
+                meanValue: meanVal,
+                meanLabel: tr('histMeanLabel'),
+                unit: '%',
+                bars: buckets.map((b) => ({
+                    label: b.label,
+                    title: `${b.key} (${b.daysCount}d)`,
+                    value: b.spendPct,
+                    sub: `Avg/d: ${b.avgDailyPct.toFixed(1)}% · Peak 5h: ${b.peak5hPct.toFixed(1)}%`,
+                    color: '#2B8C84',
+                })),
+            });
+        }
+
+        // Weekly Cycles Utilization Chart
+        if (state.charts.histCycles) {
+            const cycles = data.cycles || [];
+            state.charts.histCycles.setData({
+                emptyText: tr('histNoData'),
+                fixedMaxY: 100,
+                targetBand: [95, 100],
+                meanValue: s.avgCycleUsedPct || 0,
+                meanLabel: tr('histMeanLabel'),
+                unit: '%',
+                bars: cycles.map((c) => {
+                    const dt = (c.resetIso || '').slice(5, 10).replace('-', '/');
+                    let color = '#4E7A45';
+                    if (c.status === 'WASTE') color = '#B88A2D';
+                    else if (c.status === 'EXHAUSTED') color = '#B83A2D';
+                    return {
+                        label: dt || c.cycleId.slice(5, 10),
+                        title: `Reset ${dt}`,
+                        value: c.finalUsedPct,
+                        sub: `Leftover: ${c.leftoverPct.toFixed(1)}% · ${c.status}`,
+                        color,
+                    };
+                }),
+            });
+        }
+
+        // Activity Profile Chart (Weekday or 24H)
+        if (state.charts.histProfile) {
+            if (state.histProfileMode === 'hour') {
+                const hours = data.byHour || [];
+                const activeHours = hours.filter((h) => h.samples > 0);
+                const meanHr = activeHours.length > 0
+                    ? activeHours.reduce((a, b) => a + b.avgBurnPct, 0) / activeHours.length
+                    : 0;
+                state.charts.histProfile.setData({
+                    emptyText: tr('histNoData'),
+                    meanValue: meanHr,
+                    meanLabel: tr('histMeanLabel'),
+                    unit: '%',
+                    bars: hours.map((h) => ({
+                        label: `${String(h.hour).padStart(2, '0')}`,
+                        title: `${String(h.hour).padStart(2, '0')}:00`,
+                        value: h.avgBurnPct,
+                        sub: `${h.samples} samples`,
+                        color: h.hour === s.peakHour?.hour ? '#B83A2D' : '#4A6A8A',
+                    })),
+                });
+            } else {
+                const days = data.byWeekday || [];
+                const activeDays = days.filter((d) => d.daysCount > 0);
+                const meanWd = activeDays.length > 0
+                    ? activeDays.reduce((a, b) => a + b.avgSpendPct, 0) / activeDays.length
+                    : 0;
+                state.charts.histProfile.setData({
+                    emptyText: tr('histNoData'),
+                    meanValue: meanWd,
+                    meanLabel: tr('histMeanLabel'),
+                    unit: '%',
+                    bars: days.map((d) => ({
+                        label: wdList[d.dayOfWeek],
+                        title: wdList[d.dayOfWeek],
+                        value: d.avgSpendPct,
+                        sub: `Total: ${d.totalSpendPct.toFixed(1)}% (${d.daysCount}d)`,
+                        color: d.dayOfWeek === s.peakWeekday?.dayOfWeek ? '#B83A2D' : '#4b4340',
+                    })),
+                });
+            }
+        }
+
+        // Period Breakdown Table
+        const buckets = [...(data.buckets || [])].reverse();
+        $('hist-table-count').textContent = `${buckets.length}`;
+        const tbody = $('hist-tbody');
+        tbody.innerHTML = '';
+        if (!buckets.length) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--ink-soft);">${tr('histNoData')}</td></tr>`;
+        } else {
+            for (const b of buckets) {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${b.key}</td>
+                    <td class="num-col">${b.daysCount}</td>
+                    <td class="num-col">${b.spendPct.toFixed(1)}%</td>
+                    <td class="num-col">${b.avgDailyPct.toFixed(1)}%</td>
+                    <td class="num-col">${b.peak5hPct.toFixed(1)}%</td>
+                    <td class="num-col">${b.claudeSpendPct.toFixed(1)} / ${b.gptSpendPct.toFixed(1)}</td>
+                `;
+                tbody.appendChild(row);
+            }
+        }
     }
 
     function wireButtonSounds() {
@@ -1063,18 +1275,66 @@
                 fetchFromCloudflare();
             }
         });
+
+        // History Statistic tab controls
+        document.querySelectorAll('.hist-preset-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.hist-preset-btn').forEach((b) => b.classList.remove('active'));
+                btn.classList.add('active');
+                state.histPreset = btn.dataset.preset;
+                fetchHistoryStats();
+            });
+        });
+
+        $('btn-hist-apply').addEventListener('click', () => {
+            document.querySelectorAll('.hist-preset-btn').forEach((b) => b.classList.remove('active'));
+            state.histPreset = 'custom';
+            fetchHistoryStats();
+        });
+
+        $('hist-granularity').addEventListener('change', () => {
+            fetchHistoryStats();
+        });
+
+        $('btn-hist-csv').addEventListener('click', () => downloadHistoryExport('csv'));
+        $('btn-hist-json').addEventListener('click', () => downloadHistoryExport('json'));
+
+        $('btn-prof-weekday').addEventListener('click', () => {
+            state.histProfileMode = 'weekday';
+            $('btn-prof-weekday').classList.add('active');
+            $('btn-prof-hour').classList.remove('active');
+            renderHistoryTab();
+        });
+        $('btn-prof-hour').addEventListener('click', () => {
+            state.histProfileMode = 'hour';
+            $('btn-prof-hour').classList.add('active');
+            $('btn-prof-weekday').classList.remove('active');
+            renderHistoryTab();
+        });
     }
 
     function init() {
         const savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || 'light';
         applyTheme(savedTheme);
         loadSettings();
+        state.histPreset = '30d';
+        state.histProfileMode = 'weekday';
+        state.histData = null;
+
         I18n.applyStaticI18n(state.lang);
         syncAllCustomSelects();
+
+        const todayStr = formatLocalYmd(Date.now());
+        const thirtyAgoStr = formatLocalYmd(Date.now() - 29 * 86400000);
+        if ($('hist-from')) $('hist-from').value = thirtyAgoStr;
+        if ($('hist-to')) $('hist-to').value = todayStr;
 
         state.charts.weekly = new window.NieRLineChart($('chart-weekly'));
         state.charts.fiveHour = new window.NieRLineChart($('chart-5h'));
         state.charts.others = new window.NieRLineChart($('chart-others'));
+        state.charts.histTrend = new window.NieRBarChart($('chart-hist-trend'));
+        state.charts.histCycles = new window.NieRBarChart($('chart-hist-cycles'));
+        state.charts.histProfile = new window.NieRBarChart($('chart-hist-profile'));
 
         initEvents();
         fetchFromCloudflare();

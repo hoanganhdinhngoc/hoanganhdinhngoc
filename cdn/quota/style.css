@@ -909,6 +909,71 @@ input[type="number"]::-webkit-inner-spin-button {
   font-size: 11px;
 }
 
+/* ---------------- History Statistic Tab (Cloudflare D1) ---------------- */
+.hist-filter-bar {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hist-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hist-preset-btn {
+  padding: 5px 12px;
+  font-size: 10.5px;
+  font-family: var(--font-mono);
+}
+
+.hist-controls-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.hist-field {
+  min-width: 0;
+}
+
+.hist-action-btns {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.hist-action-btns .themebutton {
+  height: 38px;
+  padding: 0 12px;
+}
+
+.hist-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+
+.hist-val {
+  font-size: 24px;
+}
+
+[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.85);
+}
+
+/* Keep custom dropdown visible above sibling cards in filter bar */
+#tab-history > .section:first-child {
+  overflow: visible;
+  z-index: 20;
+  position: relative;
+}
+
 /* ---------------- Modals (.popupSection) ---------------- */
 .modal-backdrop {
   position: fixed;
@@ -1217,6 +1282,15 @@ input[type="number"]::-webkit-inner-spin-button {
   .telemetry-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .hist-controls-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hist-action-btns {
+    grid-column: span 2;
+  }
+  .hist-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 767px) {
@@ -1266,8 +1340,8 @@ input[type="number"]::-webkit-inner-spin-button {
     order: 3;
     width: 100%;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
   }
 
   .brand-title {
@@ -1296,10 +1370,53 @@ input[type="number"]::-webkit-inner-spin-button {
   }
 
   .tab-btn {
-    padding: 4px 8px;
+    padding: 4px 3px;
     height: 27px;
-    font-size: 10px;
+    font-size: 8.5px;
+    letter-spacing: 0.15px;
     width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tab-btn i {
+    display: none;
+  }
+
+  .hist-filter-bar {
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .hist-controls-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .hist-controls-row .hist-field:nth-child(3) {
+    grid-column: span 2;
+  }
+
+  .hist-action-btns {
+    grid-column: span 2;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 5px;
+  }
+
+  .hist-action-btns .themebutton {
+    height: 32px;
+    padding: 0 6px;
+    font-size: 10px;
+  }
+
+  .hist-kpi-grid {
+    gap: 7px;
+  }
+
+  .hist-val {
+    font-size: clamp(15px, 4.5vw, 19px);
   }
 
   .icon-btn {
